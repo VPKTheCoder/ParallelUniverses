@@ -1,0 +1,21 @@
+{
+  "coupling_strength": 1.0,
+  "seed_A": 42,
+  "seed_B": 142,
+  "n_steps": 20,
+  "t_final": 0.10000000000000002,
+  "energy_drift_internal_A": 0.5532496624852894,
+  "energy_drift_internal_B": 0.5404496209050851,
+  "energy_drift_total_with_Ucross": 1.8922879375857788,
+  "U_cross_final": 6.487161354436354e-06,
+  "cross_corr_initial": -0.030907112038498188,
+  "cross_corr_final": -0.030949832193205358,
+  "cross_corr_peak": 0.030949832193205358,
+  "u_rms_initial": 6.4872021640796416e-06,
+  "u_rms_final": 6.487209105479789e-06,
+  "u_rms_peak": 6.487209105479789e-06,
+  "omega_A": 1.7573515441196486,
+  "omega_B": 1.7576508669654793,
+  "final_drms_A": 0.30208468109529285,
+  "final_drms_B": 0.3110763913976386
+}

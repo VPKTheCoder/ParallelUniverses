@@ -1,0 +1,27 @@
+{
+  "config": {
+    "grid": 64,
+    "nside": 32,
+    "L": 1.0,
+    "G": 0.25,
+    "M_total": 1.0,
+    "delta_rms": 0.08,
+    "pspec_slope": -2.0,
+    "max_k_frac": 0.3,
+    "softening_cells": 0.6,
+    "dt": 0.01,
+    "n_steps": 320,
+    "seed": 101,
+    "n_snap": 32,
+    "CIC": true
+  },
+  "omega_fit": 1.7613544607249894,
+  "omega_exact": 1.7724538509055159,
+  "omega_ratio": 0.9937378396764147,
+  "energy_drift": 219.309763725098,
+  "momentum_drift": 9.237183907888148e-09,
+  "high_delta_frac": 0.030277252197265625,
+  "max_delta": 678.317851246758,
+  "final_delta_rms": 8.611371588903609,
+  "final_smooth_rms": 5.457952368594082
+}

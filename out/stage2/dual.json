@@ -1,0 +1,9 @@
+{
+  "seed_A": 101,
+  "seed_B": 1101,
+  "cross_corr_initial": 0.04031894006337457,
+  "cross_corr_final": 0.04022754292965098,
+  "cross_corr_absmax": 0.041085046692771264,
+  "energy_drift_A": 0.0018497902046492598,
+  "energy_drift_B": 0.002857567576198594
+}

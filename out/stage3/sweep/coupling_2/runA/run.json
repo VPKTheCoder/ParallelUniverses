@@ -1,0 +1,21 @@
+{
+  "config": {
+    "grid": 32,
+    "nside": 32,
+    "L": 1.0,
+    "G": 0.25,
+    "M_total": 1.0,
+    "delta_rms": 0.08,
+    "pspec_slope": -2.0,
+    "max_k_frac": 0.3,
+    "softening_cells": 0.6,
+    "dt": 0.01,
+    "n_steps": 40,
+    "seed": 101,
+    "n_snap": 6,
+    "CIC": true
+  },
+  "omega_fit": 1.2899452159749083,
+  "omega_exact": 1.7724538509055159,
+  "omega_ratio": 0.7277736542003042
+}
