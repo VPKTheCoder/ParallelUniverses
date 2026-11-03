@@ -1,0 +1,19 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local environments
+.venv*/
+venv/
+
+# Scratch and generated media
+scratch/
+manim/
+
+# Generated run output.  Gate 5 audit artifacts are force-added explicitly.
+out/*
+!out/gate5/
+!out/gate5/**
+!out/gate5_*.log
+!out/all_gates_1to5_pytest.log
+!out/all_gates_pytest.log

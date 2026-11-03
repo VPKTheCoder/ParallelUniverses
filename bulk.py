@@ -8,7 +8,7 @@ Randall-Sundrum-style braneworld: two 3-branes sit at z = 0 and z = z_sep
 in a shared 5D bulk.  A scalar potential u(x,z) propagates in the bulk via
 the *screened* 5D Laplace equation
 
-    (d^2/dz^2 + d^2/dx^2 + d^2/dy^2 + d^2/dw^2 - k_warp^2) u = -4 pi G rho ,
+    (d^2/dz^2 + d^2/dx^2 + d^2/dy^2 + d^2/dw^2 - k_warp^2) u = +4 pi G rho ,
 
 with the brane masses acting as delta-function sources on the two planes.
 In Fourier space each transverse mode decays across the bulk as
@@ -91,59 +91,77 @@ class BulkSolver:
 
     # ------------------------------------------------------------ main solve
     def field(self, sigma, src: str = "A", dst: str = "B"):
-        """Return the potential u(x,y,w) evaluated at the dst brane plane,
-        sourced by the mass distribution `sigma` on the src brane.
+        """Return the physical potential u at the dst brane plane, sourced by
+        the mass distribution `sigma` on the src brane.
 
-        sigma : (n,n,n) ndarray, mass per cell on the source brane
+        sigma : (n,n,n) ndarray, mass per cell on the source brane.  The
+            physical density is sigma/dx^3; its Fourier transform is exactly
+            the rfftn of sigma (the cell volume cancels the Riemann sum).
+            The inverse *discrete* transform still carries a 1/dx^3 relative
+            to the continuous inverse transform, which is applied below.
         Returns a real (n,n,n) array equal to u at the dst brane layer.
         """
         n = self.n
         src_g = self._srcA if src == "A" else self._srcB
         dst_g = self._srcB if dst == "B" else self._srcA
 
-        rhk = np.fft.rfftn(sigma)               # (n, n, n//2+1)
+        rhk = np.fft.rfftn(sigma)               # continuous rho_hat
         u_plane = np.zeros_like(rhk)
 
         for iz in range(n // 2 + 1):
             k2t = (self.k2_perp + (2 * math.pi * self.kwh[iz]) ** 2
                    + self.k_warp ** 2)          # (n,n)
-            # RHS at the source layer: -4 pi G sigma_hat / dz  (delta-plane)
-            bsrc = -(4 * math.pi * self.G * self.gamma) * rhk[:, :, iz] / self.dz
+            # RHS at the source layer: +4 pi G rho_hat / dz  (delta-plane).
+            # The plus sign makes u < 0 for a positive mass, so a = -grad u
+            # points toward the source (attractive gravity).
+            bsrc = +(4 * math.pi * self.G * self.gamma) * rhk[:, :, iz] / self.dz
             u_plane[:, :, iz] = self._solve1d(bsrc, k2t, src_g, dst_g)
 
-        return np.fft.irfftn(u_plane, s=(n, n, n), axes=(0, 1, 2)).real
+        # inverse DFT -> continuous inverse FT: divide by the cell volume
+        return np.fft.irfftn(u_plane, s=(n, n, n), axes=(0, 1, 2)).real / self.dx ** 3
 
-    # --------------------------------------------------- 1D batch Thomas solve
+    # --------------------------------------------------- exact 1D z solution
     def _solve1d(self, f, k2t, src_g, dst_g):
-        """Solve  -d^2u/dz^2 + k2t u = f(z) with u = 0 at the far edges.
+        """Solve  -d^2u/dz^2 + k2t u = f(z)  with u = 0 at the far edges.
 
-        f is a (n,n) complex RHS applied only at global layer src_g.
-        Returns u at global layer dst_g (a (n,n) complex array).
-        Vectorised over the (n,n) transverse modes.
+        ``f`` is a (n,n) complex source at global layer ``src_g``.  The
+        transverse wavenumber is constant across z, so the 1D problem has a
+        closed-form Green function; using it avoids the large O((kappa*dz)^2)
+        error that a one-cell delta source makes at high k.
+
+        Global layer j sits at z = j*dz.  For Dirichlet walls at z=0 and
+        z=Lz=(L-1)*dz, the Green function of -G'' + kappa^2 G = delta is
+
+            G(z,z') = sinh(kappa z_<) sinh(kappa (Lz-z_>))
+                      / (kappa sinh(kappa Lz))
+
+        and the source strength is S = -f*dz (the original RHS is per layer,
+        f = -S/dz).  The expression below is the stable rearrangement
+
+            G = exp(-kappa dz_sep) (1-exp(-2 kappa z_<))
+                (1-exp(-2 kappa (Lz-z_>)))
+                / (2 kappa (1-exp(-2 kappa Lz))).
+
+        For kappa -> 0 this reduces to z_< (Lz-z_>)/Lz.
         """
-        m = self.L - 2                 # interior unknowns l=1..L-2
-        a = c = 1.0 / self.dz ** 2
-        b = -(2 * a + k2t)             # (n,n)
-        sl = src_g - 1
-        dl = dst_g - 1
+        zs = src_g * self.dz
+        zd = dst_g * self.dz
+        zmin = min(zs, zd)
+        zmax = max(zs, zd)
+        sep = zmax - zmin
+        Lz = (self.L - 1) * self.dz
+        kap = np.sqrt(k2t)
 
-        cp = np.empty((m,) + b.shape, dtype=np.complex128)
-        dd = np.empty_like(cp)
-
-        # forward elimination
-        cp[0] = c / b
-        dd[0] = np.where(sl == 0, f, 0.0) / b
-        for li in range(1, m):
-            den = b - a * cp[li - 1]
-            cp[li] = c / den
-            dd[li] = (np.where(sl == li, f, -a * dd[li - 1])) / den
-
-        # back substitution (full solution vector, memory O(m) layers)
-        us = np.empty_like(cp)
-        us[m - 1] = dd[m - 1]
-        for li in range(m - 2, -1, -1):
-            us[li] = dd[li] - cp[li] * us[li + 1]
-        return us[dl]
+        G = np.empty(kap.shape, dtype=np.complex128)
+        large = kap > 1e-12
+        kl = kap[large]
+        G[large] = (np.exp(-kl * sep)
+                    * (1.0 - np.exp(-2.0 * kl * zmin))
+                    * (1.0 - np.exp(-2.0 * kl * (Lz - zmax)))
+                    / (2.0 * kl * (1.0 - np.exp(-2.0 * kl * Lz))))
+        G[~large] = zmin * (Lz - zmax) / Lz
+        S = -f * self.dz
+        return S * G
 
     # ------------------------------------------------------------ gradients
     def accel_field(self, u):
@@ -160,7 +178,7 @@ class BulkSolver:
         """Check the exponential bulk decay against the analytic result.
 
         Source = single transverse plane wave (k=(1,0,0)).  Analytic:
-            u(z) = (4 pi G / (2 kappa)) * sigma_hat * exp(-kappa |z|)
+            u(z) = -(4 pi G / (2 kappa)) * sigma_hat * exp(-kappa |z|)
         with kappa = sqrt(k_perp^2 + k_warp^2), sigma_hat the Fourier
         amplitude of the plane wave.  We compare at the opposite brane.
         """
@@ -177,8 +195,17 @@ class BulkSolver:
 
         uB = s.field(sigma, src="A", dst="B")
         uB_hat = np.abs(np.fft.fftn(uB))[1, 0, 0]
+        # A positive mass must produce a negative potential (attractive
+        # gravity).  The magnitude test alone cannot catch a sign error, so
+        # check the real part of the k=1 coefficient and the value at the
+        # source peak explicitly.
+        uB_k1_real = float(np.real(np.fft.fftn(uB)[1, 0, 0]))
+        sign_ok = (uB_k1_real < 0.0) and (float(uB[0, 0, 0]) < 0.0)
+        assert sign_ok, "bulk potential has the wrong sign (repulsive gravity)"
 
-        u_pred = (4 * math.pi * G) / (2 * kappa) * sigma_hat \
+        # sigma is mass per cell, so rho_hat = fft(sigma) (see field()); the
+        # inverse discrete transform still needs the 1/dx^3 cell volume.
+        u_pred = (4 * math.pi * G) / (2 * kappa) * (sigma_hat / s.dx ** 3) \
             * math.exp(-kappa * z_sep)
         rel = abs(uB_hat - u_pred) / u_pred
 
@@ -191,11 +218,27 @@ class BulkSolver:
         kappa4 = math.sqrt(kperp4 ** 2 + k_warp ** 2)
         uB4_hat = np.abs(np.fft.fftn(uB4))[4, 0, 0]
         pred4 = (4 * math.pi * G) / (2 * kappa4) * \
-            np.abs(np.fft.fftn(sigma4))[4, 0, 0] * math.exp(-kappa4 * z_sep)
+            (np.abs(np.fft.fftn(sigma4))[4, 0, 0] / s.dx ** 3) \
+            * math.exp(-kappa4 * z_sep)
         rel4 = abs(uB4_hat - pred4) / pred4
         ratio_obs = uB_hat / uB4_hat
         ratio_pred = (math.exp(-kappa * z_sep) / kappa) / \
                      (math.exp(-kappa4 * z_sep) / kappa4)
+
+        # Point-source direction regression: a mass at the centre of the
+        # transverse grid must pull a test point at +x back toward -x.
+        sigma_pt = np.zeros((n, n, n))
+        c = n // 2
+        sigma_pt[c, c, c] = 1.0
+        u_pt = s.field(sigma_pt, src="A", dst="B")
+        a_pt = s.accel_field(u_pt)
+        a_test_x = float(a_pt[c + 8, c, c, 0])
+        assert float(u_pt[c, c, c]) < 0.0, \
+            "point-source potential is not negative"
+        assert a_test_x < 0.0, \
+            f"point-source force is repulsive (a_x={a_test_x:.6e})"
+        print(f"  point source: u(0)={float(u_pt[c, c, c]):.6e}  "
+              f"a_x(+8dx)={a_test_x:.6e}  (must be negative)")
 
         print(f"bulk unit test  n={n} nz={nz} k_warp={k_warp} z_sep={z_sep}")
         print(f"  k=1 : |u_B| obs {uB_hat:.6e}  pred {u_pred:.6e}  rel {rel:.3e}")
@@ -203,7 +246,8 @@ class BulkSolver:
         print(f"  high-k damping ratio obs {ratio_obs:.4f}  pred {ratio_pred:.4f}")
         assert rel < 0.05 and rel4 < 0.05, "bulk solver disagrees with analytic"
         return {"rel_k1": rel, "rel_k4": rel4,
-                "damping_ratio_obs": ratio_obs, "damping_ratio_pred": ratio_pred}
+                "damping_ratio_obs": ratio_obs, "damping_ratio_pred": ratio_pred,
+                "sign_ok": sign_ok, "a_point_x": a_test_x}
 
 
 if __name__ == "__main__":

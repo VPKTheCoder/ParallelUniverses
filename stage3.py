@@ -139,34 +139,44 @@ def run_coupled(cfg: SimConfig, bcfg: BulkConfig,
     t_hist = []
     KA_hist, KB_hist, PEA_hist, PEB_hist = [], [], [], []
     Uc_hist, Et_hist = [], []
+    P_hist = []
     drmA, drmB, dsA, dsB, modeA, modeB = [], [], [], [], [], []
     corr_hist, u_rms_hist = [], []
     snapA, snapB = [], []
 
     t_cur = 0.0
 
-    def record():
+    def record(final: bool = False):
+        # Histories are sampled every step, so the final forced record must
+        # not append a duplicate time point.  Snapshots are separate.
+        duplicate = bool(t_hist) and abs(t_hist[-1] - t_cur) < 1e-15
         KA = 0.5 * A.m * float(np.sum(A.v ** 2))
         KB = 0.5 * B.m * float(np.sum(B.v ** 2))
         PEA = 0.5 * float(np.sum(A.rho * A.phi))
         PEB = 0.5 * float(np.sum(B.rho * B.phi))
         Uc = 0.5 * (float(np.sum(cur["rhoA"] * cur["u_AB"]))
                     + float(np.sum(cur["rhoB"] * cur["u_BA"])))
-        KA_hist.append(KA); KB_hist.append(KB)
-        PEA_hist.append(PEA); PEB_hist.append(PEB)
-        Uc_hist.append(Uc)
-        Et_hist.append(KA + KB + PEA + PEB + Uc)
-        t_hist.append(t_cur)
-        drmA.append(delta_rms_grid(A)); drmB.append(delta_rms_grid(B))
-        dsA.append(delta_rms_grid(A, smooth=smooth))
-        dsB.append(delta_rms_grid(B, smooth=smooth))
-        modeA.append(lowk_amplitude(A.delta, cfgA))
-        modeB.append(lowk_amplitude(B.delta, cfgB))
-        corr_hist.append(cross_correlation(
-            make_delta_from_pos(A.x, cfgA), make_delta_from_pos(B.x, cfgB)))
-        u_rms_hist.append(0.5 * (leakage_rms(cur["u_AB"])
-                                 + leakage_rms(cur["u_BA"])))
-        if len(t_hist) % snap_every == 0:
+        if not duplicate:
+            KA_hist.append(KA); KB_hist.append(KB)
+            PEA_hist.append(PEA); PEB_hist.append(PEB)
+            Uc_hist.append(Uc)
+            Et_hist.append(KA + KB + PEA + PEB + Uc)
+            P_hist.append(A.momentum() + B.momentum())
+            t_hist.append(t_cur)
+            drmA.append(delta_rms_grid(A)); drmB.append(delta_rms_grid(B))
+            dsA.append(delta_rms_grid(A, smooth=smooth))
+            dsB.append(delta_rms_grid(B, smooth=smooth))
+            modeA.append(lowk_amplitude(A.delta, cfgA))
+            modeB.append(lowk_amplitude(B.delta, cfgB))
+            corr_hist.append(cross_correlation(
+                make_delta_from_pos(A.x, cfgA), make_delta_from_pos(B.x, cfgB)))
+            u_rms_hist.append(0.5 * (leakage_rms(cur["u_AB"])
+                                     + leakage_rms(cur["u_BA"])))
+        # Keep the initial snapshot and every snap_every-th step.  Also force
+        # a final snapshot: the old modulo condition could stop one step
+        # short (e.g. n_steps=100, snap_every=5 records t=95 as the last).
+        if (final or len(t_hist) % snap_every == 0) and \
+                (not snapA or abs(snapA[-1][0] - t_cur) > 1e-15):
             snapA.append((t_cur, A.x.copy(), A.v.copy()))
             snapB.append((t_cur, B.x.copy(), B.v.copy()))
 
@@ -189,10 +199,15 @@ def run_coupled(cfg: SimConfig, bcfg: BulkConfig,
         B.v += 0.5 * dt * B.a
         record()
 
+    # Force the final state into the snapshot series even when n_steps is not
+    # a multiple of snap_every.
+    record(final=True)
+
     t_hist = np.asarray(t_hist)
     KA_hist = np.asarray(KA_hist); KB_hist = np.asarray(KB_hist)
     PEA_hist = np.asarray(PEA_hist); PEB_hist = np.asarray(PEB_hist)
     Uc_hist = np.asarray(Uc_hist); Et_hist = np.asarray(Et_hist)
+    P_hist = np.asarray(P_hist)
     drmA = np.asarray(drmA); drmB = np.asarray(drmB)
     dsA = np.asarray(dsA); dsB = np.asarray(dsB)
     modeA = np.asarray(modeA); modeB = np.asarray(modeB)
@@ -211,20 +226,44 @@ def run_coupled(cfg: SimConfig, bcfg: BulkConfig,
 
     # ---- diagnostics ---------------------------------------------------------
     gamma = bcfg.coupling_strength
-    E0 = Et_hist[0]
-    drift_tot = float(np.max(np.abs(Et_hist / E0 - 1)))
-    drA = float(np.max(np.abs((KA_hist + PEA_hist) / (KA_hist[0] + PEA_hist[0]) - 1)))
-    drB = float(np.max(np.abs((KB_hist + PEB_hist) / (KB_hist[0] + PEB_hist[0]) - 1)))
+    E0 = float(Et_hist[0])
+    # A relative drift must not divide by an initial total energy that can be
+    # near zero by cancellation (KA+PEA+KB+PEB+Uc can pass through zero).  Use
+    # the sum of the absolute initial energy components as a positive scale.
+    E_scale = float(KA_hist[0] + KB_hist[0] + abs(PEA_hist[0])
+                    + abs(PEB_hist[0]) + abs(Uc_hist[0]))
+    if not np.isfinite(E_scale) or E_scale <= 0.0:
+        E_scale = 1.0
+    drift_tot = float(np.max(np.abs(Et_hist - E0)) / E_scale)
+    drift_tot_E0 = float(np.max(np.abs(Et_hist / E0 - 1.0))) if E0 != 0 else float("inf")
+    drA = float(np.max(np.abs((KA_hist + PEA_hist)
+                              - (KA_hist[0] + PEA_hist[0]))) / E_scale)
+    drB = float(np.max(np.abs((KB_hist + PEB_hist)
+                              - (KB_hist[0] + PEB_hist[0]))) / E_scale)
+
+    # Joint momentum: both the internal PM forces and the (reciprocal) bulk
+    # forces are pairwise, so the total should be conserved to roundoff.
+    P_scale = float(np.sum(np.abs(P_hist[0]))) + 1e-30
+    momentum_drift = float(np.max(np.linalg.norm(P_hist - P_hist[0], axis=1))
+                           / P_scale)
 
     kbins, Pu = power_spectrum(cur["u_BA"])     # leak spectrum on B's brane
     diag = {
         "coupling_strength": gamma,
         "seed_A": cfg.seed, "seed_B": seed_b,
         "n_steps": n_steps, "t_final": float(t_hist[-1]),
+        "energy_scale": E_scale,
+        "energy_initial_total": E0,
         "energy_drift_internal_A": drA,
         "energy_drift_internal_B": drB,
         "energy_drift_total_with_Ucross": drift_tot,
+        # Legacy key, now documented as a cancellation-prone ratio; do not
+        # use it for a conservation claim.
+        "energy_drift_total_over_E0": drift_tot_E0,
+        "momentum_drift_joint": momentum_drift,
+        "U_cross_initial": float(Uc_hist[0]),
         "U_cross_final": float(Uc_hist[-1]),
+        "U_cross_min": float(np.min(Uc_hist)),
         "cross_corr_initial": float(corr_hist[0]),
         "cross_corr_final": float(corr_hist[-1]),
         "cross_corr_peak": float(np.max(np.abs(corr_hist))),
@@ -291,13 +330,14 @@ def _plot_run(out_base, cfg, t_hist, KA, KB, PEA, PEB, Uc, Et,
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
     ax = axes[0, 0]
     E_tot = KA + KB + PEA + PEB + Uc
-    rel = E_tot / E_tot[0] - 1
+    E_scale = KA[0] + KB[0] + abs(PEA[0]) + abs(PEB[0]) + abs(Uc[0])
+    rel = (E_tot - E_tot[0]) / E_scale
     ax.plot(t_hist, rel, label="total incl. U_cross")
-    rel_iA = (KA + PEA) / (KA[0] + PEA[0]) - 1
-    rel_iB = (KB + PEB) / (KB[0] + PEB[0]) - 1
+    rel_iA = ((KA + PEA) - (KA[0] + PEA[0])) / E_scale
+    rel_iB = ((KB + PEB) - (KB[0] + PEB[0])) / E_scale
     ax.plot(t_hist, rel_iA, "--", alpha=0.6, label="universe A (internal)")
     ax.plot(t_hist, rel_iB, ":", alpha=0.6, label="universe B (internal)")
-    ax.set_title(f"energy drift: total max|dE/E| = {np.max(np.abs(rel)):.2e}")
+    ax.set_title(f"energy drift: total max|dE|/E_scale = {np.max(np.abs(rel)):.2e}")
     ax.set_xlabel("t"); ax.axhline(0, color="k", lw=0.5); ax.legend(fontsize=8)
 
     ax = axes[0, 1]

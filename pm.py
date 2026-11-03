@@ -339,13 +339,17 @@ def lowk_amplitude(delta, cfg: SimConfig):
 
 
 def power_spectrum(delta):
-    """Binned P(k) of a density contrast grid (cycles per box)."""
+    """Binned P(k) of a density contrast grid (cycles per box).
+
+    ``np.fft.fftfreq`` returns cycles per *sample*, i.e. k/n.  Multiply by
+    n so the bins below (integer cycles per box) match the mode indices.
+    """
     n = delta.shape[0]
-    f = np.fft.fftfreq(n)
+    f = np.fft.fftfreq(n) * n
     Kx, Ky, Kz = np.meshgrid(f, f, f, indexing="ij")
     kmag = np.sqrt(Kx ** 2 + Ky ** 2 + Kz ** 2)
     dk = np.fft.fftn(delta)
-    kbins = np.arange(1, n // 2)
+    kbins = np.arange(1, n // 2 + 1)  # include the Nyquist shell
     P, count = np.zeros(len(kbins)), np.zeros(len(kbins))
     for bi, kb in enumerate(kbins):
         m = (kmag >= kb - 0.5) & (kmag < kb + 0.5)

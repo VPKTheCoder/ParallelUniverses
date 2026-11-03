@@ -1,0 +1,131 @@
+.......
+  cells   PM/Newton   PM/Ewald
+    0.5      0.0742     0.0742
+    1.0      0.5939     0.5939
+    2.0      1.3063     1.3064
+    3.0      1.0755     1.0760
+    4.0      1.1012     1.1023
+    6.0      1.0488     1.0525
+    8.0      1.0250     1.0339
+   10.0      1.0071     1.0246
+..
+  PM orbit vs Ewald:
+  grid 64: P_az=1.21426 P_Ew=1.19938 ratio=1.0124 prec=25.59 (Ew 27.99) Prad/Paz=1.0558 (Ew 1.0777) dE=1.80e-02 dL=5.26e-03
+  grid 128: P_az=1.19007 P_Ew=1.17719 ratio=1.0109 prec=23.53 (Ew 26.71) Prad/Paz=1.0521 (Ew 1.0742) dE=1.82e-02 dL=1.68e-03
+.........
+  seed  amp    fixed bragg  broken bragg  fixed svar  broken svar
+    10  0.08      0.03753          1726       2.601      0.02992
+    42  0.08      0.04067         414.8       2.479       0.0204
+   101  0.08        1.829         25.45       2.866       0.0354
+    42  0.01       0.1199     4.317e+04       3.868    0.0003286
+    42  0.02         1.99          9897       3.796     0.001313
+    42  0.15      0.02253         39.12       2.624      0.06724
+..
+  grid nside  fixed bragg  broken bragg  fixed svar  broken svar  wall/s
+    32   16       0.3069         104.7      0.5554      0.01077    1.67
+    64   16        1.363     2.629e+04      0.7943      0.01591   16.09
+    64   32        0.197          2042      0.7956       0.0159   25.61
+.
+  initial P(16)=8.999e-04  fixed P(16)=2.874e-04  broken P(16)=4.771e-04
+.[stage3 gate2_coup_0] gamma=0.0  steps=60  grid=32
+  total-energy drift incl. U_cross : 1.20e+00
+  cross-correlation A-B density    : +0.2261 -> +0.0039
+  leak potential rms               : 0.000e+00
+[stage3 gate2_coup_0.002] gamma=0.002  steps=60  grid=32
+  total-energy drift incl. U_cross : 4.72e-01
+  cross-correlation A-B density    : +0.2261 -> +0.0040
+  leak potential rms               : 4.258e-04
+
+  a_cross/a_int=5.68e-04  gamma=0 u_rms=0.00e+00  gamma=0.002 u_rms=4.26e-04
+  A bragg 190.104 -> 190.329; B bragg 197.417 -> 197.909; P(16)/P(1)=6.53e-29
+....  k=1 rel=1.185e-12
+  k=2 rel=2.064e-15
+  k=3 rel=2.627e-15
+  k=4 rel=4.768e-15
+  k=5 rel=5.503e-15
+  k=6 rel=5.606e-15
+  k=7 rel=7.411e-15
+  k=8 rel=8.871e-15
+.  nz= 8 rel=4.586e-13
+  nz=16 rel=2.931e-14
+  nz=24 rel=0.000e+00
+  nz=32 rel=1.555e-13
+  nz=48 rel=1.984e-13
+.  pad=1.0 rel=1.478e-02
+  pad=2.0 rel=1.319e-04
+  pad=3.0 rel=1.407e-06
+  pad=4.0 rel=1.251e-08
+  pad=6.0 rel=1.186e-12
+.  z=0.3 rel=9.935e-16
+  z=0.6 rel=8.775e-16
+  z=1.0 rel=1.269e-16
+  z=2.0 rel=1.309e-16
+  z=4.0 rel=1.394e-16
+...  k=1 rel=1.248e-15
+  k=2 rel=3.178e-16
+  k=4 rel=8.506e-14
+.  F=1.207078511816 rel=1.157e-09   U=-0.358230576520 rel=1.893e-09
+.  grid=32 rel=2.598e-03
+  grid=48 rel=1.143e-03
+  grid=64 rel=6.403e-04
+.  reciprocity=2.994e-13  energy_symmetry=0.000e+00
+.[stage3 g3_mom] gamma=1.0  steps=20  grid=32
+  total-energy drift incl. U_cross : 1.79e-04
+  cross-correlation A-B density    : +0.2323 -> +0.2864
+  leak potential rms               : 2.128e-01
+  momentum drift=9.726e-14
+.  drifts=['6.487e-05', '1.611e-05', '4.019e-06']  ratios=[np.float64(4.02758822936728), np.float64(4.006898479491171)]
+.[stage3 g3_plateau_0.02] gamma=1.0  steps=20  grid=32
+  total-energy drift incl. U_cross : 1.79e-04
+  cross-correlation A-B density    : +0.2323 -> +0.2864
+  leak potential rms               : 2.128e-01
+[stage3 g3_plateau_0.01] gamma=1.0  steps=40  grid=32
+  total-energy drift incl. U_cross : 1.79e-04
+  cross-correlation A-B density    : +0.2323 -> +0.2865
+  leak potential rms               : 2.128e-01
+[stage3 g3_plateau_0.005] gamma=1.0  steps=80  grid=32
+  total-energy drift incl. U_cross : 1.79e-04
+  cross-correlation A-B density    : +0.2323 -> +0.2865
+  leak potential rms               : 2.128e-01
+  drifts=['1.7894e-04', '1.7919e-04', '1.7925e-04']  d(0.005)/d(0.02)=1.0017
+.[stage3 g3_ucross] gamma=1.0  steps=20  grid=32
+  total-energy drift incl. U_cross : 1.79e-04
+  cross-correlation A-B density    : +0.2323 -> +0.2864
+  leak potential rms               : 2.128e-01
+  U_cross(0)=-0.212796  ratio=1.9054
+.  screened R={1: 0.351078, 2: 0.126731, 4: 0.006286, 8: 7e-06}
+  short-range R={1: 2.9499, 2: 5.541, 4: 9.7736, 8: 15.2033}
+.[stage3 g3_snap] gamma=1.0  steps=37  grid=16
+  total-energy drift incl. U_cross : 2.21e-03
+  cross-correlation A-B density    : +0.4498 -> +0.5955
+  leak potential rms               : 2.076e-01
+.[nbody] two-body closure: 3 orbits (6463 steps), periastron drift 3.96e-11 (OK), apsidal precession -0.00129 deg/orbit (std 3.7e-06) OK
+  drift=3.964e-11 (<1e-4)  precession=-0.001286 deg/orbit (<0.05)
+.  dt=2e-04 precession=-5.129e-03 deg/orbit
+  dt=1e-04 precession=-1.286e-03 deg/orbit
+  dt=5e-05 precession=-3.209e-04 deg/orbit
+.  max |xB - xB_iso| = 0.0e+00 (<1e-15)
+.  F rel=2.13e-07 (<1e-6)  U rel=4.00e-08 (<1e-7)
+  Newton sum=1.6e-15 (<1e-12), gradient check <1e-8
+.  R^2=0.99999998 (>0.99999)  intercept/signal=7.44e-05 (<1e-3)
+  y/gamma: [0.000252 0.000252 0.000252 0.000252 0.000252]
+.  da_early  R^2=0.99999952 intercept/signal=3.69e-04 y/g=[0.000188 0.000188 0.000188 0.000188 0.000188]
+  de_early  R^2=0.99999693 intercept/signal=9.24e-04 y/g=[0.001364 0.001364 0.001365 0.001368 0.001372]
+.  rel_max=1.333e-02  com_max=1.811e-01 ratio=13.6 (>10)
+.  dprec=[0.022103 0.043763 0.084847]  slope=0.8345 intercept=+0.00156 R^2=0.999824 intercept/signal=0.018
+.  gamma=1 dprec=-3.9574 deg/orbit, linear prediction +0.8360, deviation 4.7934 (>2) -> nonlinear
+.  dt=2e-04 dE=2.228e-07
+  dt=1e-04 dE=5.569e-08
+  dt=5e-05 dE=1.392e-08
+  ratios=[4.0003 4.0001] ([3.6,4.4])
+.  Uc0=-0.2783098  E0=-0.2794132
+  dE with=5.569e-08  without=2.666e-01  ratio=4.79e+06 (>1e4)
+.  grid=  8 differential-force rel error=3.065e-01
+  grid= 16 differential-force rel error=8.151e-02
+  grid= 32 differential-force rel error=1.689e-02
+  grid= 64 differential-force rel error=5.455e-03
+  exact kernel nimg=5 vs 6 rel diff=1.30e-07 (<1e-6)
+.  A planet-1: r in [0.0293,0.0606] a0=0.045, e_max=0.350
+  A planet-2: r in [0.0855,0.1061] a0=0.095, e_max=0.126
+...................
+73 passed in 934.77s (0:15:34)

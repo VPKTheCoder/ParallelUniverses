@@ -40,17 +40,13 @@ def test_lattice_artifact_caused_by_broken_kernel():
         var_fixed.append(float(np.mean(d ** 2)))
         box_fixed.step(cfg.dt)
         
-    # 2. Broken kernel (repulsive, missing 1/dx)
+    # 2. Exact pre-fix kernel: repulsive and missing the 1/dx factor,
+    #    i.e. green_broken = -dx * green_correct.  (An earlier version of
+    #    this smoke test rebuilt the kernel with the wrong softening,
+    #    0.6*dx instead of 0.6 cells; the quantitative suite is
+    #    tests/test_gate2_strict.py.)
     box_broken = PMBox(cfg, seed=cfg.seed)
-    kx, ky = np.meshgrid(np.fft.fftfreq(box_broken.n), np.fft.fftfreq(box_broken.n), indexing="ij")
-    kzh = np.fft.rfftfreq(box_broken.n)
-    k2 = kx[:, :, None] ** 2 + ky[:, :, None] ** 2 + kzh[None, None, :] ** 2
-    good = k2 > 0
-    sigma = cfg.softening_cells * box_broken.dx
-    window = np.exp(-(np.pi ** 2) * k2 * (sigma ** 2))
-    green_broken = np.zeros_like(k2)
-    green_broken[good] = (+4.0 * math.pi * cfg.G / ((2 * math.pi) ** 2 * k2[good]) * window[good])
-    box_broken.green_rff = green_broken
+    box_broken.green_rff = -box_broken.dx * box_broken.green_rff.copy()
     
     var_broken = []
     for _ in range(25):

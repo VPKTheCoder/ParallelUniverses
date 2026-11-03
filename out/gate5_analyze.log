@@ -1,0 +1,11 @@
+G5.1 PASS  schema checked at load; AST checked by pytest
+G5.2 PASS  A_thr=5.101576e-11
+G5.3 PASS  1/16 exceed; max null A=5.157374e-11
+G5.4 PASS  8/8
+G5.5 PASS  8/8
+G5.6 PASS  median A_rec/A_true=0.990711
+G5.7 PASS  median A_rec/A_true=0.987665
+G5.8 PASS  R2=0.998544, slope=0.987171, intercept=3.991003e-03
+G5.9 PASS  CV(A_rec/A_true)=0.018396
+G5.10 PASS  48/48 cases
+wrote out/gate5/report.md and out/gate5/report.json

@@ -3,16 +3,24 @@
 A handful of named point masses per universe (a central star/black hole
 plus a couple of planets) integrated by DIRECT N-body gravity with a
 velocity-Verlet (leapfrog) step - the same integrator family as `pm.py`.
-The bulk coupling reuses, unchanged, the validated `BulkSolver` and the
-`attach_bulk_external` hook: the few-body masses are deposited on a coarse
-grid (CIC, same stencil as the PM deposit) purely to source the bulk field;
-the planets themselves only feel exact point-mass gravity, never the mesh.
+
+Two coupling paths exist:
+
+  * `run_pair` (default, `cross=None`) deposits the few-body masses on a
+    coarse CIC grid and uses `bulk.BulkSolver` + `attach_bulk_external`.
+    This is the film/demo path.  It is illustrative: the coarse grid does
+    not resolve the orbital tidal force (30.6% differential-force error at
+    grid 8, 1.7% at grid 32, 0.55% at grid 64).
+  * `run_pair_exact` (`cross=pairbulk.PairBulk`) evaluates the same screened
+    5D Green function exactly for the few point masses by summing periodic
+    images, with force = -du/dR of the same spline.  This is the Gate-4
+    validation path, and it is the only path used for orbital claims.
 
 Two universes, Universe A (star + 2 planets) and Universe B
 (star + 1 planet), are integrated in lockstep; each planet's acceleration
 is
 
-    a = a_direct(own universe) + a_bulk(other universe's masses).
+    a = a_direct(own universe) + gamma * a_cross(other universe's masses).
 
 Because the integrator is symplectic, an isolated orbit closes to high
 precision, so any measured periastron precession in the coupled runs is
@@ -20,9 +28,12 @@ attributable to the bulk channel, not the integrator.  The experiment is
 `nbody_demo.py`; this module provides the physics + validation:
 
   * `validate_two_body()` - isolated Kepler closure test (many periods),
-  * `periapsis_series()` - periastron passages + apsidal angles,
+  * `periapsis_series()` - quadrature-interpolated periastron passages and
+                          apsidal angles,
   * `run_pair()`       - one coupled A|B run (+ optional isolated-B
-                         control), returning trajectories and metrics.
+                         control); mesh path by default, exact kernel when
+                         `cross=pairbulk.PairBulk`,
+  * `run_pair_exact()` - shorthand for the exact-kernel Gate-4 path.
 """
 
 from __future__ import annotations
@@ -249,13 +260,41 @@ def step_pair(UA, UB, dt):
     UB.v += 0.5 * dt * aB
 
 
+def step_pair_exact(UA, UB, cross, gamma, dt):
+    """One velocity-Verlet step with the exact periodic pair kernel.
+
+    Unlike `step_pair`, the cross force is evaluated from the current point
+    positions; there is no mesh source to refresh.  Force and cross energy are
+    the same tabulated kernel (`pairbulk.PairBulk`), so the joint energy is a
+    true gradient pair.
+    """
+    aA = UA.direct_accel() + gamma * cross.force(UA.x, UB.x, UB.m)
+    aB = UB.direct_accel() + gamma * cross.force(UB.x, UA.x, UA.m)
+    UA.a, UB.a = aA, aB
+    UA.v += 0.5 * dt * aA
+    UB.v += 0.5 * dt * aB
+    UA.x = np.mod(UA.x + dt * UA.v, UA.L)
+    UB.x = np.mod(UB.x + dt * UB.v, UB.L)
+    aA = UA.direct_accel() + gamma * cross.force(UA.x, UB.x, UB.m)
+    aB = UB.direct_accel() + gamma * cross.force(UB.x, UA.x, UA.m)
+    UA.a, UB.a = aA, aB
+    UA.v += 0.5 * dt * aA
+    UB.v += 0.5 * dt * aB
+
+
 def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
              n_snap: int | None = None, snap_every: int | None = None,
-             control_B=False):
+             control_B=False, cross=None, gamma: float = 1.0):
     """Integrate the coupled pair; optionally also run an isolated-B control.
 
+    The default path (`cross=None`) uses the CIC mesh bulk adapter, as in the
+    demo/film.  Passing a `pairbulk.PairBulk` as `cross` uses the exact
+    periodic point-particle kernel instead: that is the path validated by
+    Gate 4, because the coarse mesh does not resolve the orbital tidal force.
+
     Returns dict with 't' (snapshot times), 'xA','vA','xB','vB' (snapshot
-    position histories, (n_snap+1, Nb, 3)) and 'xB_iso' if control_B.
+    position histories, (n_snap+1, Nb, 3)) and 'xB_iso'/'vB_iso' if
+    control_B.
     """
     n_steps = n_steps or cfg.n_steps
     if snap_every is None:
@@ -264,10 +303,17 @@ def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
 
     UB0 = UB.copy()                     # pristine state for the control
 
-    UA.deposit(); UB.deposit()
-    extA = UA.attach_bulk(bulk, UB, src="B", dst="A")
-    extB = UB.attach_bulk(bulk, UA, src="A", dst="B")
-    UA.a_external, UB.a_external = extA, extB
+    if cross is None:
+        UA.deposit(); UB.deposit()
+        extA = UA.attach_bulk(bulk, UB, src="B", dst="A")
+        extB = UB.attach_bulk(bulk, UA, src="A", dst="B")
+        UA.a_external, UB.a_external = extA, extB
+
+        def step():
+            step_pair(UA, UB, dt)
+    else:
+        def step():
+            step_pair_exact(UA, UB, cross, gamma, dt)
 
     ts, xA, vA, xB, vB = [], [], [], [], []
     t = 0.0
@@ -279,7 +325,7 @@ def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
 
     record()
     for it in range(n_steps):
-        step_pair(UA, UB, dt)
+        step()
         t += dt
         if it % snap_every == 0:
             record()
@@ -295,9 +341,10 @@ def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
         UC = UB0
         UC.deposit()
         UC.a_external = None
-        tsi, xi = [], []
+        tsi, xi, vi = [], [], []
         t = 0.0
         xi.append(UC.x.copy())
+        vi.append(UC.v.copy())
         tsi.append(t)
         for it in range(n_steps):
             a1 = UC.direct_accel()
@@ -307,9 +354,15 @@ def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
             UC.v += 0.5 * dt * a2
             t += dt
             if it % snap_every == 0:
-                tsi.append(t); xi.append(UC.x.copy())
+                tsi.append(t); xi.append(UC.x.copy()); vi.append(UC.v.copy())
         out["xB_iso"] = np.asarray(xi)
+        out["vB_iso"] = np.asarray(vi)
     return out
+
+
+def run_pair_exact(UA, UB, cross, cfg: OrbitConfig, **kw):
+    """`run_pair` with the exact periodic pair kernel (Gate 4 path)."""
+    return run_pair(UA, UB, None, cfg, cross=cross, **kw)
 
 
 # ---------------------------------------------------------------------------
@@ -317,13 +370,26 @@ def run_pair(UA, UB, bulk, cfg: OrbitConfig, n_steps: int | None = None,
 # ---------------------------------------------------------------------------
 
 
-def periapsis_series(x_body, x_center, dt, L=1.0):
+def periapsis_series(x_body, x_center, dt, L=1.0, interpolate=True):
     """Periastron passage times, radii and apsidal angles.
 
     x_body/x_center: (T,3) trajectories of planet and its star.
     Uses the minimum-image separation so box-edge wraps do not fake
-    periastron passages.  Returns dict: t, r, theta (angle of r
-    from +x) at each local minimum of the separation.
+    periastron passages.
+
+    The apsis is *interpolated*, not read off the nearest sample.  At
+    pericentre r_p=0.045, v_p=2.635, one dt=1e-4 step sweeps
+    dtheta = v_p/r_p*dt = 0.336 deg, so an integer-sample apsis angle is
+    quantised at the 0.3 deg level and cannot resolve the ~1e-3 deg/orbit
+    integrator precession.  A local quadratic fit to r(t) locates t_min to
+    O(dt^2), and a quadratic fit of each position component evaluates the
+    apsis direction there.  Measured convergence (probe_gate4_precession.py):
+    dt 2e-4 -> -5.13e-3, 1e-4 -> -1.29e-3, 5e-5 -> -3.2e-4, 2e-5 -> -5e-5
+    deg/orbit (ratios 3.98, 4.03), i.e. a real dt^2 precession of the
+    velocity-Verlet integrator.
+
+    Returns dict: i (integer minima), t, r, theta at each apsis, plus the
+    raw integer-sample values under ``raw_*``.
     """
     d_all = (x_body - x_center) - L * np.round((x_body - x_center) / L)
     r = np.linalg.norm(d_all, axis=1)
@@ -333,14 +399,35 @@ def periapsis_series(x_body, x_center, dt, L=1.0):
         if r[i] < r[i - 1] and r[i] <= r[i + 1]:
             idx.append(i)
     idx = np.asarray(idx, dtype=int)
-    if len(idx) < 2:
-        return {"i": idx, "t": idx.astype(float) * dt, "r": r[idx], "theta": idx.astype(float)}
-    d = (x_body[idx] - x_center[idx])
-    d = d - L * np.round(d / L)
-    theta = np.arctan2(d[:, 1], d[:, 0])
-    # unwrap so successive passages accumulate monotonically
-    theta = np.unwrap(theta)
-    return {"i": idx, "t": idx * dt, "r": r[idx], "theta": theta}
+
+    def _angle(d):
+        th = np.arctan2(d[:, 1], d[:, 0])
+        return np.unwrap(th)
+
+    d_raw = d_all[idx] if len(idx) else np.zeros((0, 3))
+    raw = {"i": idx, "t": idx.astype(float) * dt,
+           "r": r[idx] if len(idx) else np.zeros(0),
+           "theta": _angle(d_raw) if len(idx) else np.zeros(0)}
+    if not interpolate or len(idx) < 2:
+        return raw
+
+    ts, rs, ths = [], [], []
+    for i in idx:
+        if i - 2 < 0 or i + 2 >= len(r):
+            ts.append(i * dt); rs.append(float(r[i]))
+            continue
+        tt = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
+        c = np.polyfit(tt, r[i - 2:i + 3], 2)
+        tmin = -c[1] / (2.0 * c[0]) if c[0] > 0.0 else 0.0
+        coeff = np.polyfit(tt, d_all[i - 2:i + 3], 2)
+        p = np.array([np.polyval(coeff[:, j], tmin) for j in range(3)])
+        ts.append((i + tmin) * dt)
+        rs.append(float(np.linalg.norm(p)))
+        ths.append(float(math.atan2(p[1], p[0])))
+    theta = np.unwrap(np.asarray(ths)) if rs else np.asarray(ths)
+    return {"i": idx, "t": np.asarray(ts), "r": np.asarray(rs),
+            "theta": theta, "raw_i": raw["i"], "raw_t": raw["t"],
+            "raw_r": raw["r"], "raw_theta": raw["theta"]}
 
 
 def precession_per_orbit(series, n_between=1):
@@ -376,7 +463,11 @@ def validate_two_body(cfg: OrbitConfig, n_orbits: int = 12,
     U = build_universe_b(cfg)
     mstar, mp = U.m[0], U.m[1]
     P = 2 * math.pi * math.sqrt(a ** 3 / (cfg.G * (mstar + mp)))
-    n_steps = max(200, int(n_orbits * P / cfg.dt))
+    # Run half a period beyond n_orbits: the orbit starts at pericentre, and
+    # an endpoint at exactly n_orbits*P is excluded by the interior-minimum
+    # test, leaving only n_orbits-1 passages.  The extra half period makes the
+    # n_orbits-th pericentre interior, so precession is defined.
+    n_steps = max(200, int((n_orbits + 0.5) * P / cfg.dt))
 
     U.a_external = None
     traj = np.zeros((n_steps, 3))
