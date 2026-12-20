@@ -24,12 +24,14 @@ stays open.
 
 ### 2. Harden the blind protocol
 
-**Why:** the FNV-1a fingerprint is not a commitment and there is no custody.
-**First action:** replace it with SHA-256 (the parent Gate 5 tooling already
-uses it), have a third party hold the data until the plan is frozen, and
-record a trusted timestamp.
+**Why:** the commitment is now SHA-256, but there is no custody and no trusted
+timestamp.
+**First action:** have a third party hold the data until the plan is frozen,
+and record a trusted timestamp of the SHA-256 commitment.
 **Success criterion:** an independent party can verify that the plan hash
 predates the data release, without trusting this repository's mtimes.
+**Done:** the FNV-1a block fingerprint was replaced by a SHA-256 commitment
+(`pu-lab::sha256`, FIPS 180-4 with constants derived from primes).
 
 ### 3. Human review of the paper
 

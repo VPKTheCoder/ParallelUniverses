@@ -41,7 +41,10 @@ impl Dataset {
                 .split([',', '\t', ' '])
                 .filter(|s| !s.is_empty())
                 .collect();
-            if fields[0].eq_ignore_ascii_case("lambda_um") {
+            if fields
+                .first()
+                .is_some_and(|f| f.eq_ignore_ascii_case("lambda_um"))
+            {
                 continue;
             }
             if fields.len() != 3 {
@@ -237,6 +240,27 @@ mod tests {
         assert!((report.chi2_null - 35.0).abs() < 1e-12);
         assert_eq!(report.pulls_2sigma, 2);
         assert_eq!(report.pulls_3sigma, 1);
+    }
+
+    #[test]
+    fn csv_parser_survives_arbitrary_text() {
+        use crate::rng::Rng;
+        let alphabet = b"0123456789.,-+eE \t\n#abc_xyz";
+        let mut rng = Rng::new(999);
+        for _ in 0..3000 {
+            let len = (rng.next_u64() % 48) as usize;
+            let text: String = (0..len)
+                .map(|_| alphabet[(rng.next_u64() as usize) % alphabet.len()] as char)
+                .collect();
+            if let Ok(ds) = Dataset::parse_csv(&text) {
+                assert!(ds.len() >= 3);
+                for p in &ds.points {
+                    assert!(p.lambda_um.is_finite() && p.lambda_um > 0.0);
+                    assert!(p.alpha.is_finite());
+                    assert!(p.sigma.is_finite() && p.sigma > 0.0);
+                }
+            }
+        }
     }
 
     #[test]

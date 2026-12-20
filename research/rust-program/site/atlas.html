@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · Parallel Universes</title>
+<meta name="description" content="A 3D visual atlas of the 918 surviving parallel-universe hypotheses.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Parallel Universes</a>
+    <nav aria-label="Primary">
+          <a href="index.html">Families</a>
+          <a href="catalog.html">Catalog</a>
+          <a href="method.html">Method</a>
+          <a href="lab.html">Lab</a>
+          <a href="atlas.html" aria-current="page">Atlas</a>
+        </nav>
+  </div>
+</header>
+<main id="main">
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">The atlas</p>
+    <h1>One thousand hypotheses, drawn in three dimensions.</h1>
+    <p class="lede">918 surviving hypotheses, each with a unique 3D scene, a static SVG and a rotatable viewer. The drawings are schematic: they show the shape of a hypothesis, not a numerical solution.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>Open it</h2>
+    <ul>
+      <li><a href="../viz/index.html">The gallery</a> - filter by family or probe, search, sort by frontier.</li>
+      <li><a href="../viz/map.svg">The 3D map</a> - 25 family anchors with their members.</li>
+      <li><a href="../viz/view-0000.html">Example viewer</a> - drag, arrow keys, auto-rotate.</li>
+    </ul>
+
+    <h2>What is drawn</h2>
+    <p>Each family has its own visual grammar: brane grids, bubble lattices, branching trees, potential surfaces, conformal hourglasses. The variant index changes the parameters and the probe channel adds a distinct overlay: mode rings, expansion arrows, an interference trace, particle tracks or a detector ring.</p>
+
+    <h2>What was retired</h2>
+    <p>82 of the 1000 entries are retired on four documented grounds: incoherent (an undefined model or category error), non-observable (nothing measurable could report it), excluded (the specific model is ruled out), or framework mismatch (the variant belongs elsewhere). Retirement is a curation judgment, not proof that a framework is false; merely speculative entries stay.</p>
+
+    <h2>How it is verified</h2>
+    <p>The generator is Rust with no dependencies. All 918 scenes have distinct geometry signatures, every SVG is well formed with finite coordinates, every viewer's encoded primitives round-trip, and two generations are byte-identical.</p>
+
+    <p><a href="../docs/VISUALIZATION.md">docs/VISUALIZATION.md</a></p>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>Parallel Universes research program · Rust workspace <code>research/rust-program</code></p>
+    <p class="muted">Hypotheses are a structured catalog with heuristic weights, not evidence.</p>
+  </div>
+</footer>
+</body>
+</html>

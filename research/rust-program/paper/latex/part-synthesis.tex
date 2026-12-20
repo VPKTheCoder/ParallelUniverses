@@ -56,21 +56,21 @@ cargo run --release -p pu-cli -- viz --out viz
 
 \begin{table}[H]
 \centering
-\caption{Tests by target, 80 in total.}
+\caption{Tests by target, 92 in total.}
 \label{tab:tests}
 \begin{tabular}{@{}lr@{}}
 \toprule
 Target & Tests\\
 \midrule
-\code{pu-core} (catalog, scoring, top-$K$, memory) & 17\\
+\code{pu-core} (catalog, scoring, top-$K$, memory) & 19\\
 \code{pu-coord} (queue, slots, sink, coordinator) & 15\\
 \code{pu-coord} allocator measurement & 1\\
-\code{pu-lab} (transfer, Yukawa, report) & 24\\
+\code{pu-lab} (transfer, Yukawa, CSL, report) & 34\\
 \code{pu-site} (links, counts, determinism) & 3\\
 \code{pu-viz} (projection, curation, encoding, determinism) & 10\\
 \code{pu-cli} (end-to-end commands) & 10\\
 \midrule
-Total & 80\\
+Total & 92\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -85,7 +85,7 @@ Total & 80\\
   \item \code{lab}: the benchmark of Table~\ref{tab:benchmark}.
   \item \code{lab --experiment yukawa}: the real-data analysis of Table~\ref{tab:yukawa}.
   \item \code{viz}: 918 SVGs, 918 viewers, 1840 files, 51.6 MB.
-  \item \code{site}: 28 pages, 25 families, 1000 hypotheses, 38 references.
+  \item \code{site}: 30 pages, 25 families, 1000 hypotheses, 38 references.
 \end{itemize}
 
 \subsection{Determinism}
@@ -99,7 +99,7 @@ All generated artifacts are deterministic: the coordinator sorts results by id; 
   \item \textbf{Combinatorial catalog.} The 1000 entries are 25 real frameworks crossed with refinements and probes, not 1000 independently invented theories. Families overlap (Everett/decoherence, bubble nucleation/vacuum decay, thick-brane stack/interacting braneworld).
   \item \textbf{Probe quality.} Some probe phrases name theoretical targets or measure problems rather than observables. The independent catalog review counted 35 clearly non-observable slots out of 125 and about 15 more borderline. That is information about testability, but it weakens the claim that every entry is an empirical hypothesis.
   \item \textbf{Synthetic laboratory data.} The transfer test demonstrates a pipeline; it has not been applied to a real Fourier-space measurement.
-  \item \textbf{Weak commitment.} The pre-registration fingerprint is FNV-1a, not a cryptographic hash, and there is no trusted timestamp or third-party custody.
+  \item \textbf{Commitment without custody.} The pre-registration commitment is SHA-256, but there is no trusted timestamp and no third-party custody.
   \item \textbf{Correlated real data.} The Lee 2020 table contains fitted amplitudes from one experiment; the secondary analysis assumes independence, which overstates its nominal $z$.
   \item \textbf{Schematic visualization.} The 3D scenes illustrate structure; they do not solve the models. The painter's algorithm is not exact for intersecting geometry.
   \item \textbf{Subjective viability.} The reviewer scores are AI-generated judgments with no cross-group calibration and no human consensus.

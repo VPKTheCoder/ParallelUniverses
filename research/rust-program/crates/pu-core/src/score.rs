@@ -195,6 +195,22 @@ mod tests {
     }
 
     #[test]
+    fn record_bytes_roundtrip_for_arbitrary_patterns() {
+        let mut state = 0x1234_5678_9abc_def0u64;
+        for _ in 0..2000 {
+            let mut bytes = [0u8; RECORD_LEN];
+            for b in &mut bytes {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                *b = (state >> 33) as u8;
+            }
+            let r = TheoryResult::from_bytes(&bytes);
+            assert_eq!(r.to_bytes(), bytes);
+        }
+    }
+
+    #[test]
     fn score_is_bounded_and_monotone_in_prior() {
         let a = &catalog::FAMILIES[0];
         let mut lo = Theory::new(0, 0, 0, a.prior * 0.5, 0.7, 0.5, 2);

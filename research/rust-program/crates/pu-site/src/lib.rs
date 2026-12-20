@@ -91,6 +91,8 @@ pub fn generate(out: &Path) -> io::Result<SiteStats> {
     fs::write(out.join("index.html"), render::index())?;
     fs::write(out.join("catalog.html"), render::catalog())?;
     fs::write(out.join("method.html"), render::method())?;
+    fs::write(out.join("lab.html"), render::lab())?;
+    fs::write(out.join("atlas.html"), render::atlas())?;
 
     for (i, fam) in FAMILIES.iter().enumerate() {
         let name = format!("family-{}.html", render::slug(fam.name));
@@ -101,7 +103,7 @@ pub fn generate(out: &Path) -> io::Result<SiteStats> {
     fs::write(out.join("assets").join("app.js"), JS)?;
 
     Ok(SiteStats {
-        pages: 3 + FAMILY_COUNT,
+        pages: 5 + FAMILY_COUNT,
         families: FAMILY_COUNT,
         theories: THEORY_COUNT,
         references: REFERENCES.len(),
@@ -185,12 +187,12 @@ mod tests {
         generate(&b).unwrap();
         assert_eq!(stats.families, 25);
         assert_eq!(stats.theories, 1000);
-        assert_eq!(stats.pages, 28);
+        assert_eq!(stats.pages, 30);
 
         let root = fs::canonicalize(&a).unwrap();
         let mut files = Vec::new();
         collect_files(&a, &mut files);
-        assert_eq!(files.len(), 3 + FAMILY_COUNT + 2, "pages plus two assets");
+        assert_eq!(files.len(), 5 + FAMILY_COUNT + 2, "pages plus two assets");
 
         let mut all_ids = HashSet::new();
         let mut catalog_rows = 0usize;
@@ -208,9 +210,13 @@ mod tests {
 
             for link in links(&html) {
                 assert!(!link.starts_with("http://"), "insecure link {link}");
+                // Links to sibling artifacts (../viz, ../paper, ../docs) are
+                // relative to the real workspace layout, which a temp-dir
+                // generation does not have; they are checked in the workspace.
                 if link.starts_with("https://")
                     || link.starts_with("mailto:")
                     || link.starts_with('#')
+                    || link.starts_with("../")
                 {
                     continue;
                 }

@@ -77,6 +77,123 @@ pub static NOTES: [&str; FAMILY_COUNT] = [
     "This is the parent repository's own model: two 3-branes separated in a fifth dimension, coupled by a screened 5D Poisson field. The transverse Fourier transfer is exp(-sqrt(k^2+m^2) z), so the bulk exponentially suppresses and low-pass filters cross-brane forces. Orbital precession and blind tidal reconstruction are the observables studied so far.",
 ];
 
+/// A one-line scientific status for a family, synthesized from the five
+/// independent reviews and the parent model's own caveats. It is a judgment,
+/// not a measurement, and its tag class is purely presentational.
+#[derive(Clone, Copy, Debug)]
+pub struct FamilyStatus {
+    pub label: &'static str,
+    /// Existing tag class used to render it.
+    pub tag: &'static str,
+}
+
+pub const STATUS_NOTE: &str =
+    "Status is a synthesis of the five independent reviews; it is a judgment, not a measurement.";
+
+/// Status per family, in `FAMILIES` order.
+pub static STATUS: [FamilyStatus; FAMILY_COUNT] = [
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 0 RS1
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 1 RS2
+    FamilyStatus {
+        label: "core disfavoured",
+        tag: "tag-amber",
+    }, // 2 DGP
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 3 Ekpyrotic
+    FamilyStatus {
+        label: "interpretation",
+        tag: "tag-amber",
+    }, // 4 Everett
+    FamilyStatus {
+        label: "interpretation",
+        tag: "tag-amber",
+    }, // 5 Bohm
+    FamilyStatus {
+        label: "testable modification",
+        tag: "tag-amber",
+    }, // 6 GRW
+    FamilyStatus {
+        label: "measure-limited",
+        tag: "tag-plain",
+    }, // 7 Landscape
+    FamilyStatus {
+        label: "measure-limited",
+        tag: "tag-plain",
+    }, // 8 Eternal inflation
+    FamilyStatus {
+        label: "measure-limited",
+        tag: "tag-plain",
+    }, // 9 Bubble multiverse
+    FamilyStatus {
+        label: "fringe / disputed",
+        tag: "tag-rose",
+    }, // 10 CCC
+    FamilyStatus {
+        label: "speculative framework",
+        tag: "tag-plain",
+    }, // 11 Holographic
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 12 Mirror
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 13 Twin Higgs
+    FamilyStatus {
+        label: "established subject",
+        tag: "tag-green",
+    }, // 14 Dark sector
+    FamilyStatus {
+        label: "constrained",
+        tag: "tag-blue",
+    }, // 15 Bouncing
+    FamilyStatus {
+        label: "speculative framework",
+        tag: "tag-plain",
+    }, // 16 No-boundary
+    FamilyStatus {
+        label: "speculative framework",
+        tag: "tag-plain",
+    }, // 17 Superspace
+    FamilyStatus {
+        label: "highly speculative",
+        tag: "tag-plain",
+    }, // 18 Baby universes
+    FamilyStatus {
+        label: "established physics",
+        tag: "tag-green",
+    }, // 19 Decoherence
+    FamilyStatus {
+        label: "model-building framework",
+        tag: "tag-plain",
+    }, // 20 Thick brane
+    FamilyStatus {
+        label: "established subject",
+        tag: "tag-green",
+    }, // 21 Axion
+    FamilyStatus {
+        label: "established mechanism",
+        tag: "tag-green",
+    }, // 22 Vacuum decay
+    FamilyStatus {
+        label: "measure-limited",
+        tag: "tag-plain",
+    }, // 23 Anthropic measure
+    FamilyStatus {
+        label: "toy model",
+        tag: "tag-plain",
+    }, // 24 Interacting braneworld
+];
+
 /// The reference table. `family` indexes `FAMILIES`; `GENERAL` entries are
 /// shown on the method page.
 pub static REFERENCES: &[Reference] = &[

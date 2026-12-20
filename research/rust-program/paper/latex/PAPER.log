@@ -773,7 +773,19 @@ orm,
  []
 
 [6]) (part-compute [7] [8] [9] [10] [11]) (part-lab [12] [13]
-(figures/transfer_profile.tex) [14] [15] [16]) (part-atlas
+(figures/transfer_profile.tex) [14] [15]
+Underfull \hbox (badness 1057) in paragraph at lines 152--153
+[]\TU/lmr/m/n/10.95 Its limits are explicit: the SHA-256 commitment is cryptogr
+aphic, but there is no
+ []
+
+
+Underfull \hbox (badness 1616) in paragraph at lines 152--153
+\TU/lmr/m/n/10.95 process as the analysis. The block provably does not depend o
+n the fit (unit test
+ []
+
+[16] [17]) (part-atlas
 Underfull \hbox (badness 2261) in paragraph at lines 23--24
 \TU/lmr/m/n/10.95 line; brane-grafted Bohm/col-
  []
@@ -793,7 +805,7 @@ Underfull \hbox (badness 5105) in paragraph at lines 25--26
 \TU/lmr/m/n/10.95 DGP self-accelerating branch
  []
 
-[17] [18] [19] [20]) (part-synthesis
+[18] [19] [20]) (part-synthesis [21]
 Underfull \hbox (badness 1852) in paragraph at lines 19--19
 []|\TU/lmr/m/n/10.95 Quantum founda-
  []
@@ -813,14 +825,14 @@ Underfull \hbox (badness 1552) in paragraph at lines 23--24
 []|\TU/lmr/m/n/10.95 predictions only in trunca-
  []
 
-[21] [22] [23]) (refs [24]
+[22] [23]) (refs [24] [25]
 Underfull \hbox (badness 1484) in paragraph at lines 49--50
 []\TU/lmr/m/n/10.95 R. Brandenberger and P. Peter, “Bouncing Cosmologies: Progr
 ess and Problems”,
  []
 
-[25]) (appendices [26] [27]) [28] (PAPER.aux)
+) (appendices [26] [27]) [28] (PAPER.aux)
 Package rerunfilecheck Info: File `PAPER.out' has not changed.
-(rerunfilecheck)             Checksum: AA0375356524CCB4D61F43CE0CAB6A81;9721.
+(rerunfilecheck)             Checksum: 614650EC18C09F2179091080E113F7E9;9921.
  )
-Output written on PAPER.xdv (28 pages, 736100 bytes).
+Output written on PAPER.xdv (28 pages, 752184 bytes).

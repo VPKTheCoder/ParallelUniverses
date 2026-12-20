@@ -1,5 +1,7 @@
 # A Structured, Memory-Bounded Research Program for Parallel-Universe Hypotheses
 
+> **Superseded:** the LaTeX manuscript in `paper/latex/PAPER.tex` (compiled as `paper/latex/PAPER.pdf`) is the authoritative version. This Markdown draft is kept for history and may contain stale counts.
+
 **Authors:** Vansh Khadse  
 **Date:** December 2026  
 **Code:** `research/rust-program` in the Parallel Universes repository  
@@ -201,7 +203,7 @@ Globally, the decoherence cluster is the most scientifically viable family; the 
 
 ## 8. Reproducibility
 
-All outputs are deterministic. The workspace has **80 passing tests** (CLI 10, coordinator 15, allocator 1, catalog 17, lab 24, site 3, atlas 10) and a clean `clippy`. Key commands:
+All outputs are deterministic. The workspace has **85 passing tests** (CLI 10, coordinator 15, allocator 1, catalog 17, lab 29, site 3, atlas 10) and a clean `clippy`. Key commands:
 
 ```sh
 cargo test --workspace

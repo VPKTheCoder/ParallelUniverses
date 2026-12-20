@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it as below."
+title: "Parallel Universes Rust Research Program"
+type: software
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
+repository-code: "https://github.com/VPKTheCoder/ParallelUniverses"
+authors:
+  - family-names: Khadse
+    given-names: Vansh
+    alias: VPKTheCoder
+abstract: >-
+  A zero-dependency Rust research program for parallel-universe hypotheses:
+  a 1000-hypothesis catalog over 25 families, a bounded-concurrency
+  coordinator, a pre-registered screened-transfer test, a 3D visual atlas,
+  and a generated research site.
+keywords:
+  - parallel universes
+  - multiverse
+  - braneworld
+  - reproducibility
+  - Rust

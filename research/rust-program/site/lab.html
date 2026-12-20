@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab · Parallel Universes</title>
+<meta name="description" content="Pre-registered tests, real-data analyses and independent cross-checks.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Parallel Universes</a>
+    <nav aria-label="Primary">
+          <a href="index.html">Families</a>
+          <a href="catalog.html">Catalog</a>
+          <a href="method.html">Method</a>
+          <a href="lab.html" aria-current="page">Lab</a>
+          <a href="atlas.html">Atlas</a>
+        </nav>
+  </div>
+</header>
+<main id="main">
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">The lab</p>
+    <h1>Tests that can meet real data.</h1>
+    <p class="lede">Every analysis is deterministic and seeded, every claim has a decision rule, and the one real dataset is reported with its caveats.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>The pre-registered transfer test</h2>
+    <p>The parent model predicts a screened transverse transfer <code>T(k;m,z) = exp(-sqrt(k^2+m^2) z)</code>. The test freezes a plan before fitting: model, search box, k samples, null, statistic, decision rule, power criterion and a fingerprint of the exact data. It then fits <code>(m,z)</code>, runs a residual-permutation null, profiles both parameters, and measures injection-recovery power.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab</code></pre>
+    <p>On the synthetic benchmark: <code>m = 3.0009</code>, <code>z = 0.3008</code> (truth 3, 0.3), permutation <code>p = 0.002</code>, Fisher correlation <code>-0.751</code> and condition number <code>2648</code>. The data are generated from the model, so this is a pipeline check, not a detection.</p>
+
+    <h2>A real commitment, not a fingerprint</h2>
+    <p>The pre-registration block is hashed with SHA-256 (implemented from FIPS 180-4 in Rust, with the round constants derived from the cube roots of the primes rather than copied). It detects any drift in the plan or data identity. It is still not a trusted timestamp: that requires a separate party and custody.</p>
+
+    <h2>Real data</h2>
+    <p>The only real-data analysis uses the published Fourier-Bessel table of Lee et al. (Phys. Rev. Lett. 124, 101101 (2020)): 66 signed Yukawa amplitudes with uncertainties. The null is consistent with zero (<code>chi2/dof = 1.05</code>); the nominal <code>3.1 sigma</code> weighted mean is <em>not</em> a discovery because the 66 amplitudes are correlated outputs of one experiment.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab --experiment yukawa</code></pre>
+
+    <h2>An independent calculation</h2>
+    <p>The CSL force-noise cross-check reproduces all five published sphere anchors of a public benchmark (maximum deviation 8.66%, agreement with its reference values better than 1e-9). It is a reproduction of someone else's numbers, not a new bound.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab --experiment csl</code></pre>
+
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../docs/LAB.md">docs/LAB.md</a> - the full protocol and limits</li>
+      <li><a href="../paper/DATA-SOURCES.md">Data sources</a> - every dataset found on the web, with provenance</li>
+      <li><a href="../paper/latex/PAPER.pdf">The paper</a> - formal statement and proofs</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>Parallel Universes research program · Rust workspace <code>research/rust-program</code></p>
+    <p class="muted">Hypotheses are a structured catalog with heuristic weights, not evidence.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -7,7 +7,7 @@ use pu_core::catalog::{FAMILIES, PROBE_CHANNELS, all_theories};
 use pu_core::score::{Triage, score, triage};
 use pu_core::theory::{FAMILY_COUNT, PROBE_COUNT, THEORY_COUNT};
 
-use crate::content::{GENERAL, NOTES, REFERENCES, Reference};
+use crate::content::{GENERAL, NOTES, REFERENCES, Reference, STATUS, STATUS_NOTE};
 
 /// HTML-escape text. The catalog strings are trusted but this keeps the
 /// generator correct for any future content.
@@ -103,10 +103,14 @@ fn nav(root: &str, active: &str) -> String {
           <a href=\"{root}index.html\"{}>Families</a>
           <a href=\"{root}catalog.html\"{}>Catalog</a>
           <a href=\"{root}method.html\"{}>Method</a>
+          <a href=\"{root}lab.html\"{}>Lab</a>
+          <a href=\"{root}atlas.html\"{}>Atlas</a>
         </nav>",
         current("families"),
         current("catalog"),
         current("method"),
+        current("lab"),
+        current("atlas"),
     )
 }
 
@@ -182,7 +186,7 @@ pub fn index() -> String {
   <span class=\"card-top\"><span class=\"family-num\">{:02}</span><span class=\"tag {}\">{}</span></span>
   <h3>{}</h3>
   <p>{}</p>
-  <span class=\"card-foot\"><span>40 hypotheses</span><span class=\"mono\">prior {:.2}</span></span>
+  <span class=\"card-foot\"><span class=\"tag {}\">{}</span><span>40 hypotheses</span><span class=\"mono\">prior {:.2}</span></span>
 </a>",
             family_href("", i),
             i + 1,
@@ -190,6 +194,8 @@ pub fn index() -> String {
             escape(fam.domain),
             escape(fam.name),
             escape(first_sentence(note)),
+            STATUS[i].tag,
+            STATUS[i].label,
             fam.prior,
         )
         .expect("writing to a String cannot fail");
@@ -314,8 +320,10 @@ pub fn family(i: usize) -> String {
       <div><dt>Hypotheses</dt><dd>40</dd></div>
       <div><dt>Prior</dt><dd>{prior:.2}</dd></div>
       <div><dt>Domain</dt><dd>{domain}</dd></div>
+      <div><dt>Status</dt><dd><span class=\"tag {status_tag}\">{status}</span></dd></div>
       <div><dt>References</dt><dd>{nrefs}</dd></div>
     </dl>
+    <p class=\"muted\">{status_note}</p>
   </div>
 </header>
 
@@ -347,6 +355,9 @@ pub fn family(i: usize) -> String {
 <nav class=\"wrap pager\" aria-label=\"Family pagination\">{prev}{next}</nav>",
         tag = tag_class(fam.domain),
         domain = escape(fam.domain),
+        status_tag = STATUS[i].tag,
+        status = STATUS[i].label,
+        status_note = STATUS_NOTE,
         num = i + 1,
         total = FAMILY_COUNT,
         name = escape(fam.name),
@@ -496,6 +507,95 @@ cargo run --release -p pu-cli -- verify</code></pre>
         "Method",
         "How the 1000-hypothesis catalog is constructed, scored and kept honest.",
         "method",
+        &body,
+    )
+}
+
+/// The lab page: what has been tested and what has not.
+pub fn lab() -> String {
+    let body = String::from(
+        r#"<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">The lab</p>
+    <h1>Tests that can meet real data.</h1>
+    <p class="lede">Every analysis is deterministic and seeded, every claim has a decision rule, and the one real dataset is reported with its caveats.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>The pre-registered transfer test</h2>
+    <p>The parent model predicts a screened transverse transfer <code>T(k;m,z) = exp(-sqrt(k^2+m^2) z)</code>. The test freezes a plan before fitting: model, search box, k samples, null, statistic, decision rule, power criterion and a fingerprint of the exact data. It then fits <code>(m,z)</code>, runs a residual-permutation null, profiles both parameters, and measures injection-recovery power.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab</code></pre>
+    <p>On the synthetic benchmark: <code>m = 3.0009</code>, <code>z = 0.3008</code> (truth 3, 0.3), permutation <code>p = 0.002</code>, Fisher correlation <code>-0.751</code> and condition number <code>2648</code>. The data are generated from the model, so this is a pipeline check, not a detection.</p>
+
+    <h2>A real commitment, not a fingerprint</h2>
+    <p>The pre-registration block is hashed with SHA-256 (implemented from FIPS 180-4 in Rust, with the round constants derived from the cube roots of the primes rather than copied). It detects any drift in the plan or data identity. It is still not a trusted timestamp: that requires a separate party and custody.</p>
+
+    <h2>Real data</h2>
+    <p>The only real-data analysis uses the published Fourier-Bessel table of Lee et al. (Phys. Rev. Lett. 124, 101101 (2020)): 66 signed Yukawa amplitudes with uncertainties. The null is consistent with zero (<code>chi2/dof = 1.05</code>); the nominal <code>3.1 sigma</code> weighted mean is <em>not</em> a discovery because the 66 amplitudes are correlated outputs of one experiment.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab --experiment yukawa</code></pre>
+
+    <h2>An independent calculation</h2>
+    <p>The CSL force-noise cross-check reproduces all five published sphere anchors of a public benchmark (maximum deviation 8.66%, agreement with its reference values better than 1e-9). It is a reproduction of someone else's numbers, not a new bound.</p>
+    <pre><code>cargo run --release -p pu-cli -- lab --experiment csl</code></pre>
+
+    <h2>Read more</h2>
+    <ul>
+      <li><a href="../docs/LAB.md">docs/LAB.md</a> - the full protocol and limits</li>
+      <li><a href="../paper/DATA-SOURCES.md">Data sources</a> - every dataset found on the web, with provenance</li>
+      <li><a href="../paper/latex/PAPER.pdf">The paper</a> - formal statement and proofs</li>
+    </ul>
+  </div>
+</section>"#,
+    );
+    shell(
+        "",
+        "Lab",
+        "Pre-registered tests, real-data analyses and independent cross-checks.",
+        "lab",
+        &body,
+    )
+}
+
+/// The atlas page: the 3D visualization system.
+pub fn atlas() -> String {
+    let body = String::from(
+        r#"<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">The atlas</p>
+    <h1>One thousand hypotheses, drawn in three dimensions.</h1>
+    <p class="lede">918 surviving hypotheses, each with a unique 3D scene, a static SVG and a rotatable viewer. The drawings are schematic: they show the shape of a hypothesis, not a numerical solution.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>Open it</h2>
+    <ul>
+      <li><a href="../viz/index.html">The gallery</a> - filter by family or probe, search, sort by frontier.</li>
+      <li><a href="../viz/map.svg">The 3D map</a> - 25 family anchors with their members.</li>
+      <li><a href="../viz/view-0000.html">Example viewer</a> - drag, arrow keys, auto-rotate.</li>
+    </ul>
+
+    <h2>What is drawn</h2>
+    <p>Each family has its own visual grammar: brane grids, bubble lattices, branching trees, potential surfaces, conformal hourglasses. The variant index changes the parameters and the probe channel adds a distinct overlay: mode rings, expansion arrows, an interference trace, particle tracks or a detector ring.</p>
+
+    <h2>What was retired</h2>
+    <p>82 of the 1000 entries are retired on four documented grounds: incoherent (an undefined model or category error), non-observable (nothing measurable could report it), excluded (the specific model is ruled out), or framework mismatch (the variant belongs elsewhere). Retirement is a curation judgment, not proof that a framework is false; merely speculative entries stay.</p>
+
+    <h2>How it is verified</h2>
+    <p>The generator is Rust with no dependencies. All 918 scenes have distinct geometry signatures, every SVG is well formed with finite coordinates, every viewer's encoded primitives round-trip, and two generations are byte-identical.</p>
+
+    <p><a href="../docs/VISUALIZATION.md">docs/VISUALIZATION.md</a></p>
+  </div>
+</section>"#,
+    );
+    shell(
+        "",
+        "Atlas",
+        "A 3D visual atlas of the 918 surviving parallel-universe hypotheses.",
+        "atlas",
         &body,
     )
 }

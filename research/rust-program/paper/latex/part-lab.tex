@@ -147,9 +147,9 @@ With 20 injections at 2\% noise: $z$ free gives median $0.3006$ and 68\% width $
 
 \subsection{Pre-registration}\label{sec:prereg}
 
-Before fitting, the program emits a block containing the model, search box, $k$ samples, noise model, data identity (a fingerprint over the exact $(k,y,\sigma)$ bit patterns), $H_0$, $H_1$, statistic, permutation scheme, decision rule, power criterion and injection seeds. A FNV-1a fingerprint of the block is printed.
+Before fitting, the program emits a block containing the model, search box, $k$ samples, noise model, data identity (an FNV-1a fingerprint over the exact $(k,y,\sigma)$ bit patterns), $H_0$, $H_1$, statistic, permutation scheme, decision rule, power criterion and injection seeds. A SHA-256 commitment to the block is printed.
 
-Its limits are explicit: FNV-1a is a deterministic checksum, \emph{not} a cryptographic commitment; there is no trusted timestamp and no third-party custody; and the block is generated in the same process as the analysis. The block provably does not depend on the fit (unit test \code{prereg\_does\_not\_depend\_on\_the\_analysis}), but real blindness requires a separate party holding the data, as in the parent repository's Gate~5 protocol.
+Its limits are explicit: the SHA-256 commitment is cryptographic, but there is no trusted timestamp and no third-party custody, and the block is generated in the same process as the analysis. The block provably does not depend on the fit (unit test \code{prereg\_does\_not\_depend\_on\_the\_analysis}), but real blindness requires a separate party holding the data, as in the parent repository's Gate~5 protocol.
 
 \subsection{Benchmark results}\label{sec:benchmark}
 
@@ -210,3 +210,15 @@ Pulls $>2\sigma$ / $>3\sigma$ & 0 / 0\\
 \end{table}
 
 The overall null is consistent with zero, while the weighted mean is nominally $3.1\sigma$ negative. Three reasons forbid reading that as a discovery: the 66 amplitudes are correlated outputs of one experiment, whereas the weighted mean assumes independence; the sign is opposite to an attractive Yukawa force; and the ``upper bound'' is negative, which shows that a constant-amplitude model is not a physically meaningful description. The robust statement is the null test. A proper analysis would need the covariance matrix, which the publication does not provide in machine-readable form.
+
+\subsection{Independent CSL cross-check}\label{sec:csl}
+
+The laboratory should be able to reproduce a published calculation, not only its own synthetic data. \code{pu lab --experiment csl} reimplements the homogeneous-sphere CSL force-noise calculation of the CSL reproducibility benchmark v0.2\footnote{CSL reproducibility benchmark v0.2, Zenodo record 24383179, \url{https://zenodo.org/records/24383179} (CC-BY-4.0 text, MIT code). Original sources: Zheng et al., Phys. Rev. Research \textbf{2}, 013057 (2020); Vinante et al.; Carlesso et al.} in Rust. For a sphere of radius \(R\), density \(\rho\), collapse rate \(\lambda\) and correlation length \(r_C\),
+\[
+S_{ff}=\frac{16\pi^2\hbar^2\lambda r_C^2\rho^2R^2}{3M_0^2}K\!\left(\frac{R}{r_C}\right),
+\qquad
+K(y)=1-\frac{2}{y^2}+e^{-y^2}\left(1+\frac{2}{y^2}\right),
+\]
+with \(M_0\) the CSL reference mass. The one-sided convention multiplies by two. For \(y<0.05\) the closed form loses all significance to cancellation, so the implementation switches to \(K(y)=y^4/6-y^6/12+y^8/40-y^{10}/180\). The module also computes the exclusion curve \(\lambda(r_C)\) for a measured noise ceiling and the heating rate, and it cross-checks the PSD against an independent transcription of Zheng et al.'s diffusion constant \(\eta\).
+
+All five published sphere anchors pass the benchmark's 30\% tolerance (maximum deviation \(8.66\%\)), and the computed values agree with the benchmark's own reference table to better than \(10^{-9}\) relative. The cantilever and LISA adapters are deliberately not reproduced: they need their own geometry quadrature and digitized traces, and the benchmark itself records a documented failure for one LISA anchor. No new CSL bound is claimed.

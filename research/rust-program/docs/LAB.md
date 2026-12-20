@@ -30,8 +30,8 @@ Each run:
 
 1. **Freezes a pre-registration block** before the fit: model, search box, k
    samples, noise model, H0/H1, statistic, permutation scheme, decision rule,
-   power criterion, injection seeds, and an FNV-1a fingerprint of the exact
-   `(k, y, sigma)` records.
+   power criterion, injection seeds, an FNV-1a fingerprint of the exact
+   `(k, y, sigma)` records, and a SHA-256 commitment to the whole block.
 2. **Fits** `(m, z)` by a coarse scan over the box followed by three local
    refinement rounds.
 3. **Permutation test**: shuffle the flat-model residuals across `k`, refit,
@@ -99,14 +99,28 @@ the table constrains a Yukawa-like fifth force, and mapping the screened-5D
 transfer onto that parameterization is a separate research task. Provenance
 and the other datasets found on the web are in `paper/DATA-SOURCES.md`.
 
+## CSL force-noise cross-check
+
+`pu lab --experiment csl` reimplements the homogeneous-sphere CSL force-noise
+calculation of the CSL reproducibility benchmark v0.2 (Zenodo record 24383179,
+CC-BY-4.0 text / MIT code) and compares it with the five published sphere
+anchors (Zheng et al., Phys. Rev. Research 2, 013057 (2020)). It computes the
+geometric factor `K(R/rC)` with a stable series branch for `R/rC < 0.05`, the
+force PSD in both one- and two-sided conventions, the exclusion curve and the
+heating rate, plus an independent second implementation via Zheng et al.'s
+diffusion constant `eta`.
+
+All five anchors pass the source's 30% tolerance (maximum deviation 8.66%),
+and the computed values agree with the benchmark's reference table to better
+than `1e-9` relative. The cantilever and LISA adapters are not ported.
+
 ## What is not claimed
 
 - The included data are synthetic. No detection is claimed, and none of the
   catalog's families is thereby supported.
-- The pre-registration fingerprint is FNV-1a: it detects accidental drift but
-  is **not** a cryptographic commitment. A real blind protocol needs a
-  separate party to hold the data and a trusted timestamp, as the parent
-  repository's Gate 5 notes.
+- The pre-registration commitment is SHA-256, but there is no trusted
+  timestamp or third-party data custody. A real blind protocol needs both, as
+  the parent repository's Gate 5 notes.
 - `m` is much less identifiable than `z` in this k range; the Fisher
   condition number and the wider `m` profile are the honest measure of that.
 - The search box, priors and power criterion are declared analysis choices.
@@ -114,6 +128,6 @@ and the other datasets found on the web are in `paper/DATA-SOURCES.md`.
 ## Reproduce
 
 ```sh
-cargo test -p pu-lab      # 24 unit tests
+cargo test -p pu-lab      # 34 unit tests
 cargo run --release -p pu-cli -- lab
 ```

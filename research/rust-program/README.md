@@ -36,7 +36,7 @@ first-class.
 
 ```sh
 cd research/rust-program
-cargo test --workspace          # 80 tests
+cargo test --workspace          # 92 tests
 cargo build --release
 
 ./target/release/pu verify
@@ -87,7 +87,7 @@ reason. Nothing outside `research/rust-program/` is modified.
 
 ## The generated site
 
-`pu site --out site` writes 28 static pages plus two assets into `site/`:
+`pu site --out site` writes 30 static pages plus two assets into `site/`:
 an overview, the full 1000-row catalog with client-side filtering, a method
 page, and one page per family with its 40 hypotheses and its references. It is
 generated from the same Rust catalog, so the site cannot drift from the

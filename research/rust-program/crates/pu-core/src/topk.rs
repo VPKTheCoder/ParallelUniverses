@@ -133,6 +133,28 @@ mod tests {
     }
 
     #[test]
+    fn result_is_independent_of_insertion_order() {
+        let items: Vec<(u16, f32)> = (0..500)
+            .map(|i| (i, ((i as f32) * 0.37).sin().abs()))
+            .collect();
+        let reference = {
+            let mut top = TopK::new(17);
+            for &(id, s) in &items {
+                top.push(id, s);
+            }
+            top.into_sorted()
+        };
+        for shift in [1usize, 7, 123, 499] {
+            let mut top = TopK::new(17);
+            for j in 0..items.len() {
+                let (id, s) = items[(j + shift) % items.len()];
+                top.push(id, s);
+            }
+            assert_eq!(top.into_sorted(), reference, "shift={shift}");
+        }
+    }
+
+    #[test]
     fn tie_goes_to_lower_id() {
         let mut top = TopK::new(2);
         top.push(9, 0.5);

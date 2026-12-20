@@ -623,13 +623,7 @@ pub fn contour_svg(data: &Dataset, grid: &Grid, best: &Fit, width: u32, height: 
 
 /// Render the same profile-likelihood figure as a standalone TikZ snippet
 /// for direct inclusion in the LaTeX manuscript.
-pub fn contour_tikz(
-    data: &Dataset,
-    grid: &Grid,
-    best: &Fit,
-    width: u32,
-    height: u32,
-) -> String {
+pub fn contour_tikz(data: &Dataset, grid: &Grid, best: &Fit, width: u32, height: u32) -> String {
     use core::fmt::Write as _;
 
     let w = width as f64;
@@ -880,6 +874,27 @@ mod tests {
     }
 
     #[test]
+    fn csv_parser_survives_arbitrary_text() {
+        use crate::rng::Rng;
+        let alphabet = b"0123456789.,-+eE \t\n#abc_xyz";
+        let mut rng = Rng::new(12345);
+        for _ in 0..3000 {
+            let len = (rng.next_u64() % 48) as usize;
+            let text: String = (0..len)
+                .map(|_| alphabet[(rng.next_u64() as usize) % alphabet.len()] as char)
+                .collect();
+            if let Ok(ds) = Dataset::parse_csv(&text) {
+                assert!(ds.len() >= 3);
+                for p in &ds.points {
+                    assert!(p.k.is_finite() && p.k > 0.0);
+                    assert!(p.y.is_finite());
+                    assert!(p.sigma.is_finite() && p.sigma > 0.0);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn contour_figure_is_well_formed() {
         let grid = Grid::coarse();
         let ds = Dataset::synthetic(3.0, 0.3, 0.02, 7);
@@ -912,10 +927,7 @@ mod tests {
         for line in tikz.lines() {
             let line = line.trim_end();
             if line.starts_with("\\draw") || line.starts_with("\\fill") {
-                assert!(
-                    line.ends_with(';'),
-                    "TikZ path without a semicolon: {line}"
-                );
+                assert!(line.ends_with(';'), "TikZ path without a semicolon: {line}");
             }
         }
     }

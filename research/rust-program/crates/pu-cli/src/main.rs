@@ -76,6 +76,7 @@ COMMANDS
   site [--out DIR]                        generate the static research site
   lab [options]                           pre-registered screened-transfer test
   lab --experiment yukawa                 real-data Yukawa null test (Lee 2020)
+  lab --experiment csl                    CSL force-noise cross-check (published sphere anchors)
   viz [--out DIR] [--limit N]              generate the 3D hypothesis atlas
   memory [options]                        print the byte budget of a run
   verify                                  check catalog invariants
@@ -445,6 +446,10 @@ fn lab_cmd(args: &[String]) -> CliResult<()> {
         }
         i += 1;
     }
+    if experiment == "csl" {
+        println!("{}", pu_lab::csl::AnchorReport::run());
+        return Ok(());
+    }
     if experiment == "yukawa" {
         let ds = match data_path.as_deref() {
             Some(path) => pu_lab::yukawa::Dataset::parse_csv(&std::fs::read_to_string(path)?)
@@ -455,7 +460,7 @@ fn lab_cmd(args: &[String]) -> CliResult<()> {
         return Ok(());
     }
     if experiment != "transfer" {
-        return Err(format!("lab: unknown experiment '{experiment}' (transfer|yukawa)").into());
+        return Err(format!("lab: unknown experiment '{experiment}' (transfer|yukawa|csl)").into());
     }
     if let Some(path) = data_path.as_deref() {
         let text = std::fs::read_to_string(path)?;
