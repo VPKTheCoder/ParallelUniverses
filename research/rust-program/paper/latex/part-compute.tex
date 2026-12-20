@@ -1,0 +1,231 @@
+\section{Coordination}\label{sec:coord}
+
+The coordinator turns a task set into results with bounded concurrency and bounded memory. This section specifies the primitives, states the invariants, and proves the properties the implementation relies on. The proofs are human-checked, not machine-checked; a TLA$^+$ or \code{loom} model is listed as future work in \S\ref{sec:next}.
+
+\subsection{System model}
+
+\begin{definition}[Run configuration]\label{def:run}
+A run is specified by a finite task set $I\subseteq[1000]$ with pairwise distinct elements, a worker count $W\ge1$, an admission capacity $S\ge1$, a top-$K$ capacity $K\ge0$, a worker stack size, and an optional sink path. Threads have one of three roles:
+\begin{itemize}[leftmargin=*]
+  \item the \emph{submitter} (main thread), which queues tasks;
+  \item $W$ \emph{workers}, which transform a task id into a 24-byte result;
+  \item one \emph{collector}, which consumes results, updates the top-$K$ heap and the result buffer, and writes the sink.
+\end{itemize}
+Two bounded queues connect them: the \emph{work queue} of task ids and the \emph{result queue} of result records. Both have capacity $S$ after clamping (\S\ref{sec:coord-clamp}).
+\end{definition}
+
+\subsection{The bounded queue}\label{sec:queue-spec}
+
+\begin{definition}[Bounded queue state]\label{def:queue}
+A queue of capacity $C\ge1$ holding values of type $T$ has state $(b,h,\ell,c)$ where $b:[C]\to T$ is a pre-allocated buffer, $h\in[C]$ is the head index, $\ell\in[0,C]$ is the number of stored values, and $c\in\{0,1\}$ is a closed flag. Its \emph{logical contents} are
+\[
+  \operatorname{seq}(b,h,\ell) = \bigl(b[h],\, b[(h+1)\bmod C],\, \dots,\, b[(h+\ell-1)\bmod C]\bigr).
+\]
+\end{definition}
+
+\begin{definition}[Queue invariants]\label{def:qinv}
+For every reachable state:
+\begin{enumerate}[label=(Q\arabic*),leftmargin=*]
+  \item $0\le\ell\le C$;
+  \item $\operatorname{seq}(b,h,\ell)$ is the FIFO order of the values pushed and not yet popped;
+  \item $c=1$ means no further value is accepted;
+  \item every operation is linearizable at a single point: \code{push} appends at the tail if $c=0$ and $\ell<C$; \code{pop} removes the head if $\ell>0$.
+\end{enumerate}
+\end{definition}
+
+\code{push} blocks while $\ell=C$ and $c=0$; it returns \code{false} if $c=1$ at the decision point. \code{pop} blocks while $\ell=0$ and $c=0$; it returns \code{None} if $\ell=0$ after waking, and drains remaining values if $c=1$.
+
+\begin{lemma}[No lost wakeup]\label{lem:lost}
+Assume condition variables have the standard semantics: a thread holding the mutex that calls \code{wait} atomically registers itself on the condition and releases the mutex, and \code{notify\_all} wakes all registered threads. Then a thread blocked in \code{wait} cannot miss a subsequent \code{close}, and every \code{close} eventually wakes every waiter.
+\end{lemma}
+
+\begin{proof}
+Suppose thread $A$ waits on \code{not\_empty} because $\ell=0$ and $c=0$. It registers on the condition \emph{before} releasing the mutex inside \code{wait}. Any \code{close} must acquire the same mutex, so either it ran before $A$'s predicate evaluation---in which case $A$ would have observed $c=1$ and not waited---or it runs after $A$ registered. In the latter case it sets $c=1$ under the mutex and then calls \code{notify\_all}, which by the assumed semantics wakes $A$. On wake, $A$ reacquires the mutex and re-evaluates the predicate. The same argument applies to producers waiting on \code{not\_full}.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:lost} is exactly why \code{closed} is stored inside the mutex-guarded state rather than in an atomic flag. An earlier implementation used an atomic and had the classical check-then-wait race; the independent review in \code{docs/SCHEDULER-REVIEW.md} identified it and the current code fixes it.
+\end{remark}
+
+\subsection{Admission control}\label{sec:slots}
+
+\begin{definition}[Slots]\label{def:slots}
+The admission state is $(\alpha,\rho,\gamma)$: active slots $\alpha\ge0$, historical peak $\rho\ge0$, and a closed flag $\gamma\in\{0,1\}$. Operations are
+\begin{itemize}[leftmargin=*]
+  \item \code{acquire(cap)}: block while $\alpha\ge cap$ and $\gamma=0$; if $\gamma=1$ return \code{false}; otherwise $\alpha\mathrel{+}=1$, $\rho=\max(\rho,\alpha)$, return \code{true};
+  \item \code{release()}: $\alpha=\max(0,\alpha-1)$ and notify one waiter;
+  \item \code{close()}: set $\gamma=1$ and notify all waiters.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}[Admission invariants]\label{lem:slots}
+In any run, (i) $\alpha\le cap$ whenever an \code{acquire} has returned \code{true} and no matching release has occurred; (ii) $\rho$ is the maximum value $\alpha$ ever attained; (iii) no thread blocks in \code{acquire} after \code{close}.
+\end{lemma}
+
+\begin{proof}
+(i) The increment happens under the mutex only after the guard condition $\alpha<cap$ holds. (ii) $\rho$ is updated at every increment. (iii) By Lemma~\ref{lem:lost} applied to the slots' mutex and condition variable.
+\end{proof}
+
+\begin{lemma}[RAII pairing]\label{lem:raii}
+Every successful \code{acquire} in the pipeline is matched by exactly one \code{release} on every control path, including unwinding, because the release is the \code{Drop} of a \code{SlotGuard} created immediately after a task is dequeued.
+\end{lemma}
+
+\begin{proof}
+The guard owns a borrow of the slots and has no other owner. Rust drops it at the end of its scope on normal control flow, and runs its destructor during unwinding as well. It is created before any operation that can panic (the result computation and the queue push), so a panic in between still drops it.
+\end{proof}
+
+\begin{remark}
+If a worker panics before creating the guard---in this implementation only inside \code{pop}, which cannot panic---the slot would leak. The design assumes that no panic occurs between \code{acquire} and guard creation; this is the one remaining gap and is recorded rather than hidden.
+\end{remark}
+
+\subsection{The pipeline}
+
+{\scriptsize
+\begin{verbatim}
+submitter:                              worker w:                    collector:
+for id in I:                            while let Some(id)          guard = CollectorGuard
+  if !slots.acquire(S): break              = work.pop():               for _ in 0..|I|:
+  if !work.push(id):                      guard = SlotGuard(slots)      r = results.pop() or break
+      slots.release(); break              r = result(id)                top.push(r)
+work.close()                              if !results.push(r):          records.push(r)
+                                            break                     sort records by id
+                                          (guard drops)               checksum; write sink
+\end{verbatim}
+}
+
+\begin{proposition}[Liveness]\label{prop:liveness}
+Assume no thread panics, the scheduler is weakly fair, the collector never blocks except on \code{results.pop}, and the queues and slots satisfy Definitions~\ref{def:queue} and \ref{def:slots}. Then every task in $I$ is processed exactly once and \code{run} terminates.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+We show that no thread can block forever. The collector waits only on \code{results.pop} (empty and open) and makes progress whenever a result is present. A worker waits on \code{work.pop} (empty and open) or on \code{results.push} (full). A full result queue is drained by the collector, which is fair, so the worker eventually proceeds; an empty work queue is eventually filled by the submitter or closed. The submitter waits on \code{slots.acquire} or on \code{work.push}. It cannot block on \code{work.push}: every queued task holds an admission slot, so while the submitter holds a slot the queue has at most $S-1$ items and is not full. If it blocks on \code{slots.acquire}, then $\alpha=S$; every active slot belongs to a queued or in-worker task. Queued tasks are eventually taken by fair workers, and workers either release their slot or block on a full result queue, which the fair collector drains. Hence $\alpha$ eventually decreases and the submitter proceeds. The wait-for graph is therefore acyclic in the progress sense: the collector depends on nobody, workers depend on the collector or the submitter, and the submitter depends on workers and the collector. After all tasks are pushed, \code{work.close()} drains the queue, the workers exit, the result queue is closed, and the collector exits.
+\end{proof}
+
+\begin{remark}
+The sketch is a case analysis, not a machine-checked proof. It relies on weak fairness of all three roles. The tests exercise the pipeline with $W\in\{1,2,4\}$ and $S\in\{1,4,8,32,64\}$.
+\end{remark}
+
+\begin{proposition}[Panic containment]\label{prop:panic}
+If a worker panics, \code{run} returns an error instead of blocking, provided the collector does not also panic.
+\end{proposition}
+
+\begin{proof}
+The unwinding drops the worker's \code{SlotGuard}, which releases the slot and closes admission (\S\ref{sec:slots}). A blocked \code{acquire} returns \code{false}, the submitter stops, closes the work queue, and joins the workers. The join reports the panic. The main thread then closes the result queue; the collector drains it and exits. If the collector's own join reports an error, that error may mask the worker error (a known limitation from the independent review).
+\end{proof}
+
+\begin{proposition}[Determinism of successful runs]\label{prop:determinism}
+Let $I$ have pairwise distinct ids and let two runs use the same task set and sink path but $(W,S)$ and $(W',S')$. If both succeed, they write identical sink bytes, have identical checksums, and report identical top-$K$ sequences.
+\end{proposition}
+
+\begin{proof}
+The result $r(id)$ is a pure function of the catalog record: it uses no randomness, no time, and no global state. Each id is processed exactly once (Proposition~\ref{prop:liveness}). The collector's record set is therefore the same in both runs; sorting by id, which is unique, gives the same sequence. The checksum is a fold over that sequence and the sink writes it in that order. The top-$K$ heap depends only on the multiset of (id, score) pairs and the total order, not on insertion order (Theorem~\ref{thm:topk}). Wall time and peak in-flight count are not claimed deterministic.
+\end{proof}
+
+\subsection{Memory}\label{sec:coord-memory}
+
+\begin{theorem}[Heap bound]\label{thm:memory}
+For a successful run with $N=|I|$, $S$ admission slots, $K$ top-$K$ capacity, and sink buffer $B$, the heap-resident bytes are
+\begin{equation}\label{eq:memory}
+  M(S,K,N,B) \;=\; \underbrace{2S}_{\text{work queue}} \;+\; \underbrace{24S}_{\text{result queue}} \;+\; \underbrace{8K}_{\text{top-}K} \;+\; \underbrace{24N}_{\text{result buffer}} \;+\; \underbrace{B}_{\text{sink buffer}} \;+\; O(W)
+\end{equation}
+where the $O(W)$ term covers join handles, thread names and runtime metadata.
+\end{theorem}
+
+\begin{proof}
+By the allocation audit (\code{docs/MEMORY-AUDIT.md}), the heap allocations of a run are: the two ring buffers, each allocated once as a pre-filled vector of $S$ elements of 2 and 24 bytes; the top-$K$ heap with capacity $K$ and 8-byte entries; the collector's record vector with capacity $N$ and 24-byte records; the sink's 8\,KiB buffer; and per-thread bookkeeping proportional to $W$. No other container grows: \code{TopK} never exceeds $K$, the queues never reallocate, and the catalog is streamed. The result buffer is retained until the end because the sink is written in sorted order for determinism.
+\end{proof}
+
+\begin{corollary}[Measured budget]\label{cor:budget}
+For $N=1000$, $S=32$, $K=16$, $B=8192$: $M=64+768+128+24\,000+8192=33\,152$ bytes. The counting-allocator test measures a peak of $33\,607$ bytes, a difference of 455 bytes of allocator and thread metadata. Worker stacks are $W\cdot 256$\,KiB of virtual address space, not heap.
+\end{corollary}
+
+\begin{remark}[What scales]
+Only the $24N$ term grows with the task count, and $N\le1000$ because ids are unique catalog indices. For task sets far beyond the catalog, a streaming mode with an external sort would be needed to remove even that term; it is listed in \S\ref{sec:next}.
+\end{remark}
+
+\subsection{Record encoding}
+
+\begin{definition}[Result record]
+A \code{TheoryResult} is the 24-byte record
+\[
+(\code{id}:u16,\; f:u8,\; v:u8,\; p:u8,\; \tau:u8,\; c:u8,\; \text{reserved}:u8,\; s:f32,\; \pi:f32,\; t:f32,\; \eta:f32).
+\]
+Its serialization is field-by-field little-endian into a \code{[u8;24]}.
+\end{definition}
+
+\begin{lemma}[Round trip]\label{lem:roundtrip}
+For every record $r$, \code{from\_bytes(to\_bytes(r))} $=r$.
+\end{lemma}
+
+\begin{proof}
+Each field is encoded with its exact-width little-endian representation, and the decoder applies the inverse per field at the same offsets. Little-endian integer and IEEE-754 float encodings are injective on their domains. The reserved byte is preserved. The unit test \code{result\_roundtrip} checks 50 records exhaustively.
+\end{proof}
+
+\subsection{Capacity clamping}\label{sec:coord-clamp}
+
+\begin{lemma}[Clamping]\label{lem:clamp}
+Replacing $S$ by $S'=\min(S,\max(N,1))$ and $K$ by $K'=\min(K,N)$ does not change the set of results, their sorted order, or the top-$\min(K,N)$ sequence; it can only reduce memory.
+\end{lemma}
+
+\begin{proof}
+A run has at most $N$ tasks in flight, so admission capacity beyond $N$ is never used. The top-$K$ heap can contain at most $N$ entries because each id is pushed once, so capacity beyond $N$ is never used. The heap content for $K'\le K$ is the $K'$ best, which is the prefix of the $K$ best.
+\end{proof}
+
+\section{Bounded top-\texorpdfstring{$K$}{K} selection}\label{sec:topk}
+
+\subsection{Representation and order}
+
+\begin{definition}[Ranked entry]\label{def:ranked}
+A \code{Ranked} is $(key:u32, id:u16)$ with
+\[
+  key(s)=\begin{cases}\operatorname{bits}(s) & s\text{ finite and }s>0,\\ 0 & \text{otherwise,}\end{cases}
+\]
+where $\operatorname{bits}$ is the IEEE-754 binary32 encoding. The order is
+\[
+  a \prec b \quad\Longleftrightarrow\quad key(a)<key(b)\ \text{or}\ \bigl(key(a)=key(b)\ \text{and}\ id(a)>id(b)\bigr),
+\]
+so $a\prec b$ means ``$a$ is better than $b$''. The heap is a min-heap of the reverse order, so its root is the worst retained entry.
+\end{definition}
+
+\begin{lemma}[Bit monotonicity]\label{lem:bits}
+For finite $x,y\ge0$, $x\le y$ if and only if $key(x)\le key(y)$.
+\end{lemma}
+
+\begin{proof}
+For $x>0$, the IEEE-754 encoding has sign bit $0$ and the remaining 31 bits are ordered lexicographically by exponent and then mantissa, which coincides with numeric order on positive finite values. For $x=0$, $key=0$, which is the smallest key; this includes $-0.0$, mapped to $0$ by the strict guard $s>0$. The exclusion of \code{NaN} and infinities is what makes the equivalence total.
+\end{proof}
+
+\begin{remark}
+The strict guard matters: an earlier version used $s\ge0$, which would have mapped $-0.0$ to $0x8000\,0000$, larger than every positive key. The formal statement exposed this latent bug; the current code uses $s>0$ and a unit test covers it.
+\end{remark}
+
+\begin{lemma}[Total order]
+$\preceq$ is a total order on entries with distinct ids, and a total preorder in general.
+\end{lemma}
+
+\begin{proof}
+It is the lexicographic order on $(key,-id)$ with the usual integer orders, hence total and transitive; antisymmetry on ids follows from distinctness.
+\end{proof}
+
+\subsection{The algorithm and its correctness}
+
+\begin{definition}[Top-$K$ accumulator]
+The state is a binary heap $H$ of at most $K$ entries under the reverse order. On \code{push(id, score)}:
+if $|H|<K$, insert; else if the new entry is better than the root, remove the root and insert the new entry; else discard.
+\end{definition}
+
+\begin{theorem}[Top-$K$ correctness]\label{thm:topk}
+After $n$ pushes with distinct ids, $H$ contains the $\min(n,K)$ best entries under $\preceq$ among the first $n$.
+\end{theorem}
+
+\begin{proof}
+By induction on $n$. For $n\le K$ all entries are inserted. For $n>K$, let $H_{n-1}$ be the $K$ best of the first $n-1$ (induction hypothesis) and let $x$ be the new entry. The $K$ best of the first $n$ are either $H_{n-1}$ or $H_{n-1}\cup\{x\}\setminus\{\min H_{n-1}\}$ when $x$ is better than that minimum. The algorithm compares $x$ with the root, which is exactly $\min H_{n-1}$ under the reverse order, and performs that replacement. If $x$ is worse, it cannot belong to the $K$ best. Ties are resolved by id, so the result is unique.
+\end{proof}
+
+\begin{corollary}[Complexity]
+$N$ pushes cost $O(N\log K)$ time and the heap uses $O(K)$ memory, independent of $N$.
+\end{corollary}
+
+\begin{proof}
+Each push performs at most one heap operation of logarithmic cost in $K$; at most $K$ entries are ever stored.
+\end{proof}

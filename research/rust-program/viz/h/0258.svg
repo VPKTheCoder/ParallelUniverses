@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540" role="img" aria-labelledby="title desc">
+<title id="title">#0258 GRW spontaneous collapse / dissipative CSL | particle: anomalous heating in cryogenic experiments</title>
+<desc id="desc">Schematic 3D illustration, not a numerical simulation.</desc>
+<rect width="720" height="540" fill="#f7f6f3"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="397" cy="212" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="397" y1="212" x2="402" y2="210" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="314" y1="242" x2="316" y2="237" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="339" y1="224" x2="339" y2="225" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="360" y1="381" x2="360" y2="361" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="339" cy="224" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<circle cx="314" cy="242" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="443" y1="196" x2="438" y2="192" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="404" y1="234" x2="397" y2="230" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<circle cx="404" cy="234" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="360" y1="361" x2="365" y2="343" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="443" cy="196" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="360" y1="381" x2="360" y2="291" stroke="rgb(86,69,135)" stroke-opacity="0.22" stroke-width="1.0"/>
+<circle cx="384" cy="128" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="384" y1="128" x2="386" y2="135" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="365" y1="343" x2="369" y2="326" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="424" cy="209" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="424" y1="209" x2="409" y2="218" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<circle cx="405" cy="173" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<circle cx="406" cy="98" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="406" y1="98" x2="416" y2="105" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="369" y1="326" x2="369" y2="309" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<line x1="405" y1="173" x2="413" y2="178" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="360" y1="291" x2="401" y2="235" stroke="rgb(86,69,135)" stroke-opacity="0.19" stroke-width="1.0"/>
+<line x1="360" y1="291" x2="344" y2="239" stroke="rgb(86,69,135)" stroke-opacity="0.19" stroke-width="1.0"/>
+<line x1="369" y1="309" x2="361" y2="293" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="422" cy="218" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="401" y1="235" x2="411" y2="181" stroke="rgb(86,69,135)" stroke-opacity="0.17" stroke-width="1.0"/>
+<line x1="354" y1="237" x2="348" y2="250" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="422" y1="218" x2="405" y2="209" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<circle cx="408" cy="170" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="303" y1="177" x2="296" y2="182" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="408" y1="170" x2="402" y2="170" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<circle cx="354" cy="237" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="401" y1="235" x2="415" y2="190" stroke="rgb(86,69,135)" stroke-opacity="0.17" stroke-width="1.0"/>
+<line x1="411" y1="181" x2="423" y2="144" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="411" y1="181" x2="405" y2="145" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<circle cx="303" cy="177" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="361" y1="293" x2="352" y2="277" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="423" cy="144" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="423" cy="144" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="405" cy="145" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="405" cy="145" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="417" cy="225" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="417" y1="225" x2="404" y2="207" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="344" y1="239" x2="323" y2="190" stroke="rgb(86,69,135)" stroke-opacity="0.17" stroke-width="1.0"/>
+<line x1="344" y1="239" x2="355" y2="187" stroke="rgb(86,69,135)" stroke-opacity="0.17" stroke-width="1.0"/>
+<line x1="415" y1="190" x2="431" y2="162" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="415" y1="190" x2="438" y2="167" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="352" y1="277" x2="345" y2="261" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<line x1="355" y1="187" x2="356" y2="146" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="323" y1="190" x2="294" y2="162" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="323" y1="190" x2="299" y2="157" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<line x1="355" y1="187" x2="356" y2="148" stroke="rgb(86,69,135)" stroke-opacity="0.15" stroke-width="1.0"/>
+<circle cx="356" cy="146" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="356" cy="146" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="431" cy="162" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="431" cy="162" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="438" cy="167" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="438" cy="167" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="294" cy="162" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="294" cy="162" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="299" cy="157" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="299" cy="157" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="356" cy="148" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<circle cx="356" cy="148" r="6.0" fill="rgb(86,69,135)" fill-opacity="0.13"/>
+<line x1="299" y1="137" x2="319" y2="140" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<circle cx="299" cy="137" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="345" y1="261" x2="344" y2="245" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<circle cx="424" cy="116" r="6.0" fill="rgb(119,59,95)" fill-opacity="0.60"/>
+<line x1="424" y1="116" x2="445" y2="110" stroke="rgb(119,59,95)" stroke-opacity="0.50" stroke-width="0.5"/>
+<line x1="344" y1="245" x2="345" y2="229" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<line x1="344" y1="237" x2="347" y2="214" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="347" y1="214" x2="347" y2="191" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="335" y1="202" x2="359" y2="203" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="312" y1="205" x2="335" y2="202" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="345" y1="229" x2="340" y2="212" stroke="rgb(119,59,95)" stroke-opacity="0.90" stroke-width="1.2"/>
+<line x1="359" y1="203" x2="376" y2="207" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="340" y1="252" x2="344" y2="237" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="347" y1="191" x2="344" y2="174" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="299" y1="210" x2="312" y2="205" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="308" y1="234" x2="328" y2="249" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="328" y1="249" x2="352" y2="250" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="299" y1="210" x2="308" y2="234" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="352" y1="250" x2="373" y2="237" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="376" y1="207" x2="381" y2="214" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="306" y1="187" x2="299" y2="210" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="335" y1="251" x2="340" y2="252" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="344" y1="174" x2="339" y2="171" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="373" y1="237" x2="381" y2="214" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="301" y1="217" x2="299" y2="210" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="327" y1="173" x2="306" y2="187" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="381" y1="214" x2="373" y2="189" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="352" y1="174" x2="327" y2="173" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="373" y1="189" x2="352" y2="174" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="381" y1="214" x2="369" y2="220" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="332" y1="235" x2="335" y2="251" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="339" y1="171" x2="335" y2="184" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="319" y1="222" x2="301" y2="217" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="369" y1="220" x2="345" y2="223" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="332" y1="209" x2="332" y2="235" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="345" y1="223" x2="319" y2="222" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+<line x1="335" y1="184" x2="332" y2="209" stroke="rgb(119,59,95)" stroke-opacity="0.70" stroke-width="0.5"/>
+</g>
+<text x="20" y="526" font-family="Consolas, monospace" font-size="10.5" fill="#6f6b64">#0258 GRW spontaneous collapse / variant 3 / particle</text>
+</svg>

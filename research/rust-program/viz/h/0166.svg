@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540" role="img" aria-labelledby="title desc">
+<title id="title">#0166 Everett many-worlds / relative-state basis dependence | cosmological: branch weights from environment entanglement</title>
+<desc id="desc">Schematic 3D illustration, not a numerical simulation.</desc>
+<rect width="720" height="540" fill="#f7f6f3"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="359" cy="301" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="359" cy="220" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="263" cy="326" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="358" y1="394" x2="358" y2="320" stroke="rgb(69,135,124)" stroke-opacity="0.85" stroke-width="1.0"/>
+<circle cx="311" cy="312" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="381" y1="215" x2="368" y2="218" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="333" y1="215" x2="346" y2="218" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<circle cx="436" cy="100" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="381" y1="215" x2="384" y2="221" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="333" y1="215" x2="331" y2="221" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<circle cx="458" cy="205" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="392" cy="308" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="450" cy="220" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="486" cy="333" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="367" y1="227" x2="381" y2="215" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<line x1="347" y1="228" x2="333" y2="215" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<circle cx="381" cy="312" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="462" cy="282" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="417" y1="227" x2="400" y2="226" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="297" y1="227" x2="315" y2="227" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="358" y1="320" x2="341" y2="274" stroke="rgb(69,135,124)" stroke-opacity="0.75" stroke-width="1.0"/>
+<line x1="417" y1="227" x2="407" y2="232" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="358" y1="320" x2="327" y2="283" stroke="rgb(69,135,124)" stroke-opacity="0.75" stroke-width="1.0"/>
+<line x1="382" y1="233" x2="417" y2="227" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<line x1="297" y1="227" x2="307" y2="233" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="333" y1="233" x2="297" y2="227" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<circle cx="336" cy="364" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="474" cy="358" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="400" cy="196" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="383" y1="241" x2="421" y2="247" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<line x1="421" y1="247" x2="409" y2="241" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="327" y1="283" x2="300" y2="245" stroke="rgb(69,135,124)" stroke-opacity="0.66" stroke-width="1.0"/>
+<line x1="333" y1="241" x2="294" y2="247" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<line x1="294" y1="247" x2="306" y2="241" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="421" y1="247" x2="403" y2="248" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="341" y1="274" x2="312" y2="257" stroke="rgb(69,135,124)" stroke-opacity="0.66" stroke-width="1.0"/>
+<line x1="294" y1="247" x2="312" y2="248" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="341" y1="274" x2="346" y2="246" stroke="rgb(69,135,124)" stroke-opacity="0.66" stroke-width="1.0"/>
+<line x1="327" y1="283" x2="312" y2="265" stroke="rgb(69,135,124)" stroke-opacity="0.66" stroke-width="1.0"/>
+<line x1="300" y1="245" x2="285" y2="214" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<circle cx="426" cy="152" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="300" y1="245" x2="273" y2="229" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<line x1="368" y1="246" x2="386" y2="262" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<line x1="347" y1="247" x2="330" y2="263" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.8"/>
+<circle cx="248" cy="329" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="285" cy="214" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="285" cy="214" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="323" cy="355" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="386" y1="262" x2="387" y2="254" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="330" y1="263" x2="328" y2="255" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<circle cx="273" cy="229" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="273" cy="229" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<line x1="386" y1="262" x2="370" y2="257" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="312" y1="257" x2="281" y2="240" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<line x1="330" y1="263" x2="346" y2="258" stroke="rgb(100,116,68)" stroke-opacity="0.45" stroke-width="0.7"/>
+<line x1="346" y1="246" x2="344" y2="213" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<line x1="346" y1="246" x2="333" y2="217" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<circle cx="281" cy="240" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="281" cy="240" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<line x1="312" y1="257" x2="300" y2="250" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<circle cx="328" cy="167" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="312" y1="265" x2="288" y2="253" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<circle cx="394" cy="418" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="344" cy="213" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="344" cy="213" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="333" cy="217" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="333" cy="217" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="481" cy="261" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<line x1="312" y1="265" x2="308" y2="252" stroke="rgb(69,135,124)" stroke-opacity="0.58" stroke-width="1.0"/>
+<circle cx="463" cy="356" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="300" cy="250" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="300" cy="250" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="288" cy="253" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="288" cy="253" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="308" cy="252" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="308" cy="252" r="6.0" fill="rgb(69,135,124)" fill-opacity="0.51"/>
+<circle cx="190" cy="238" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="258" cy="135" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+<circle cx="406" cy="164" r="6.0" fill="rgb(100,116,68)" fill-opacity="0.35"/>
+</g>
+<text x="20" y="526" font-family="Consolas, monospace" font-size="10.5" fill="#6f6b64">#0166 Everett many-worlds / variant 1 / cosmological</text>
+</svg>

@@ -1,0 +1,152 @@
+\section{Curation of the hypothesis set}\label{sec:curation}
+
+The visual atlas does not draw every catalog entry. Eighty-two are retired. This section defines the predicate exactly and states what retirement does and does not mean.
+
+\subsection{The retirement predicate}
+
+\begin{definition}[Retirement rule]\label{def:rule}
+A rule is a tuple $r=(f_r, v_r, p_r, g_r, \rho_r)$ where $f_r\in[F]$ is a family, $v_r\in[V]\cup\{\ast\}$ and $p_r\in[P]\cup\{\ast\}$ are optional variant and probe constraints, $g_r$ is a ground (Table~\ref{tab:grounds}), and $\rho_r$ is a prose reason. It matches $t=(f,v,p)$ iff
+\[
+  f=f_r \;\wedge\; (v_r=\ast \vee v=v_r) \;\wedge\; (p_r=\ast \vee p=p_r).
+\]
+A hypothesis is \emph{retired} iff it matches at least one rule; the gallery displays the first matching rule. The \emph{kept} set is its complement.
+\end{definition}
+
+\begin{table}[H]
+\centering
+\caption{The four retirement grounds. Retirement is a documented defect, not a proof that a framework is false.}
+\label{tab:grounds}
+\begin{tabular}{@{}p{2.6cm}p{6.2cm}p{5.4cm}@{}}
+\toprule
+Grounds & Meaning & Example\\
+\midrule
+Incoherent & The variant is not a defined model, or the probe is a category error. & quantum suicide as a research line; brane-grafted Bohm/collapse/decoherence variants\\
+Non-observable & Nothing measurable could report this probe. & instantaneous influence (no-signalling); joint two-brane energy (bookkeeping)\\
+Excluded & The specific model is excluded by data or by a known pathology. & exact mirror sector (BBN/$N_{\mathrm{eff}}$); DGP self-accelerating branch (scalar ghost)\\
+Framework mismatch & The variant belongs to a different framework than its family. & string gas cosmology or swampland constraints as ``landscape vacua''\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The rules}
+
+Table~\ref{tab:rules} lists all 15 rules. The rightmost column is the number of triples each rule matches \emph{on its own}. The sum is 84, but two triples are matched by both rule 5 and rules 3--4 (family 5, variants 1 and 4, probe 3), so the union has $84-2=82$ elements. The first-match display convention does not change the union.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.5cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\caption{All retirement rules. Family indices refer to Appendix~\ref{app:families}.}\label{tab:rules}\\
+\toprule
+\# & Family & Scope & Grounds & Hits & Reason\\
+\midrule
+\endfirsthead
+\toprule
+\# & Family & Scope & Grounds & Hits & Reason\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & DGP braneworld & variant 0 & Excluded & 5 & the self-accelerating branch carries a scalar ghost\\
+2 & Everett many-worlds & variant 2 & Incoherent & 5 & quantum suicide is a popular thought experiment, not a research line\\
+3 & de Broglie--Bohm & variant 1 & Incoherent & 5 & Bohmian trajectories in a brane gas are not a defined model\\
+4 & de Broglie--Bohm & variant 4 & Incoherent & 5 & Bohmian field theory in the bulk is not worked out\\
+5 & de Broglie--Bohm & probe 3 & Non-observable & 8 & instantaneous influence is unobservable by no-signalling\\
+6 & GRW collapse & variant 6 & Incoherent & 5 & collapse in the dark sector has no worked-out dynamics\\
+7 & GRW collapse & variant 7 & Incoherent & 5 & objective collapse at brane collisions has no defined model\\
+8 & String landscape & variant 6 & Mismatch & 5 & string gas cosmology is a different framework, not a landscape vacuum\\
+9 & String landscape & variant 7 & Mismatch & 5 & swampland constraints bound the landscape rather than populate it\\
+10 & Mirror matter & variant 0 & Excluded & 5 & an exact mirror sector is excluded by BBN and $N_{\mathrm{eff}}$\\
+11 & Superspace QC & variant 5 & Incoherent & 5 & third quantization has no accepted Hilbert-space construction\\
+12 & Decoherence & variant 1 & Incoherent & 5 & pointer states in a brane gas are not a defined model\\
+13 & Decoherence & variant 6 & Incoherent & 5 & spectator decoherence in the bulk is not a defined model\\
+14 & Interacting braneworld & probe 2 & Non-observable & 8 & joint two-brane energy is bookkeeping, not an observable\\
+15 & Bouncing cosmology & probe 4 & Non-observable & 8 & no observational channel for pre-Big-Bang black-hole remnants\\
+\end{longtable}
+
+\subsection{What retirement does not mean}
+
+\begin{remark}
+A retired entry is not ``false'' in general. The grounds range from a genuine exclusion (rules 1 and 10) to a judgment that a model is undefined (rules 3, 4, 6, 7, 11, 12, 13) or that a probe is not an observable (rules 5, 14, 15). Rules 8 and 9 say that an entry belongs to a different framework. Merely speculative or merely hard-to-test entries are kept: the atlas is not a filter for plausibility.
+\end{remark}
+
+\begin{remark}[Verification]
+The test \code{curation\_is\_partial\_and\_documented} asserts the union count (82), that every rule matches at least one and fewer than 40 triples, and that retired ids are pairwise distinct. The test \code{every\_scene\_is\_unique} asserts that the 918 kept scenes have distinct geometry signatures.
+\end{remark}
+
+\section{Visualization}\label{sec:visualization}
+
+Each kept hypothesis is rendered twice: as a static SVG and as an interactive canvas viewer. Both consume the same scene, so they cannot disagree about the geometry.
+
+\subsection{Scene model}
+
+\begin{definition}[Primitives]
+A scene is a finite list of primitives:
+\begin{itemize}[leftmargin=*]
+  \item a point $P=(\pvec\in\R^3, r>0, \text{color}\in[0,255]^3, \text{opacity}\in[0,1])$;
+  \item a line $L=(\mathbf{a},\mathbf{b}\in\R^3, w>0, \text{color}, \text{opacity})$;
+  \item a quad $Q=(\pvec_1,\dots,\pvec_4\in\R^3, \text{color}, \text{opacity})$.
+\end{itemize}
+\end{definition}
+
+Scenes are generated by 25 family templates parameterized by variant and probe. They are schematic illustrations of the hypothesis's subject, not numerical solutions.
+
+\subsection{Camera and projection}\label{sec:projection}
+
+Let $\mathcal{B}=(\mathbf{lo},\mathbf{hi})$ be the axis-aligned bounds of all primitive vertices, $\mathbf{c}=(\mathbf{lo}+\mathbf{hi})/2$ the center, and $\rho=\norm{\mathbf{hi}-\mathbf{lo}}/2\ge0.2$ the bounding-sphere radius. With field of view $\phi=40^\circ$, azimuth $\theta$ and elevation $\psi$,
+\begin{align}
+  \mathbf{u}(\theta,\psi)&=(\cos\psi\cos\theta,\ \sin\psi,\ \cos\psi\sin\theta),\\
+  d&=\frac{\rho}{\tan(\phi/2)}\,1.15,\\
+  \mathbf{e}&=\mathbf{c}+d\,\mathbf{u},\\
+  \mathbf{f}&=\frac{\mathbf{c}-\mathbf{e}}{\norm{\mathbf{c}-\mathbf{e}}},\qquad
+  \mathbf{r}=\frac{\mathbf{f}\times\hat{\mathbf{y}}}{\norm{\mathbf{f}\times\hat{\mathbf{y}}}},\qquad
+  \mathbf{u}_\perp=\mathbf{r}\times\mathbf{f}.
+\end{align}
+The viewport is $W\times H$ and $F=(H/2)/\tan(\phi/2)$. A vertex $\pvec$ projects to
+\begin{equation}\label{eq:project}
+  D=(\pvec-\mathbf{e})\cdot\mathbf{f},\qquad
+  X=\frac{W}{2}+\frac{(\pvec-\mathbf{e})\cdot\mathbf{r}}{D}F,\qquad
+  Y=\frac{H}{2}-\frac{(\pvec-\mathbf{e})\cdot\mathbf{u}_\perp}{D}F,
+\end{equation}
+and is culled when $D\le0.05$. The camera angles are fixed per family, $\theta=0.75+0.11f$ and $\psi=0.30+0.035(f\bmod 5)$, so all 40 hypotheses of a family are seen from the same viewpoint and can be compared.
+
+\subsection{Depth ordering}
+
+Primitives are sorted by decreasing mean depth and painted back to front (the painter's algorithm). For disjoint primitives this is exact. For intersecting geometry it is not: a quad that crosses another can be painted in the wrong order. The scenes are line-and-point schematics with translucent surfaces, where such artifacts are local and do not change the qualitative reading. We state this rather than claim a hidden-surface algorithm we did not implement.
+
+\subsection{Encoding and its validation}
+
+The interactive viewer stores the scene as newline-separated records
+\[
+  \texttt{p}\ x\ y\ z\ r\ c_r\ c_g\ c_b\ o,\qquad
+  \texttt{l}\ a_x\ a_y\ a_z\ b_x\ b_y\ b_z\ w\ c_r\ c_g\ c_b\ o,\qquad
+  \texttt{q}\ (\pvec_i,c_r,c_g,c_b,o)_{i=1}^{4},
+\]
+with 2-decimal coordinates. The test suite parses the emitted block of every viewer, checks the field count of every record (9, 12 and 17 respectively), parses each field as a number, and compares the counts of point/line/quad records with \code{Scene::kind\_counts}. A mismatch in the encoder would fail the test.
+
+\subsection{Uniqueness}
+
+\begin{definition}[Geometry signature]
+The signature is a 64-bit FNV-1a fold over every primitive's kind, coordinates, width or radius, color and opacity.
+\end{definition}
+
+All 918 kept scenes have distinct signatures. A hash equality is not a proof of geometric equality: two different scenes could collide. Under a uniform-hash assumption the birthday bound for 918 values is
+\[
+  \frac{918\cdot917}{2^{65}}\approx2.3\times10^{-14},
+\]
+so a collision is very unlikely but not impossible. The test also found a real duplicate during development: family 16 (no-boundary) ignored its variant index, so eight variants produced identical geometry. The template was given genuine variant dependence, and family 20 was fixed pre-emptively for the same reason. This is evidence that the uniqueness check does real work.
+
+\subsection{Interactive viewer}\label{sec:viewer}
+
+Each viewer is a self-contained HTML page with a canvas, the encoded scene, and shared assets \code{assets/viewer.js} and \code{viewer.css}. The JavaScript repeats the projection of \eqref{eq:project}, sorts primitives by depth, and paints them with Canvas~2D. Controls are pointer drag to rotate, arrow keys when the canvas has focus, double-click to reset, and an auto-rotate toggle that respects \code{prefers-reduced-motion}. The canvas is focusable and labelled for accessibility.
+
+Browser smoke checks on two viewers found no site console errors, 18{,}955 and 49{,}120 non-background pixels drawn (including 256 translucent quads in the landscape scene), a changed image after an arrow key, and correct \code{aria-pressed} toggling. These are renderer smoke checks, not measurements.
+
+\subsection{Gallery and frontier ordering}
+
+The gallery is a static page with a search field, family and probe filters, and a frontier sort. For hypothesis $t$ define
+\[
+  g(t)=\eta(t)\,\bigl(1-t_{p(t)}\bigr),
+\]
+the product of declared information gain and one minus declared testability. Sorting by decreasing $g$ surfaces hypotheses that are informative but hard to test, the opposite corner from the triage score. It is a navigation heuristic: it does not predict a breakthrough.
+
+\subsection{Cost}
+
+The full atlas comprises 918 SVGs, 918 viewers, two shared assets, the map and the gallery: 1840 files, about 51.6 MB, regenerated by \code{pu viz --out viz} in roughly 15 seconds on the test machine. Generation streams one scene at a time; the only $O(N)$ buffer is the gallery markup.

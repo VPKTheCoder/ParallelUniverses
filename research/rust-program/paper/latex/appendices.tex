@@ -1,0 +1,109 @@
+\section{The 25 families}\label{app:families}
+
+Table~\ref{tab:families} lists the families with their domain, declared prior and anchor references. The eight variant strings and five probe strings of each family are program data: \code{pu catalog} prints all 1000 records, and the generated site reproduces them. The index formula of Theorem~\ref{thm:bijection} turns the table into the full catalog.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{The 25 families. Priors are declared heuristics. Anchors are a subset of the family's references.}
+\label{tab:families}
+\begin{tabular}{@{}r >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.6cm} r >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+\# & Family & Domain & Prior & Anchor\\
+\midrule
+0 & RS1 warped brane & extra dimensions & 0.55 & \cite{rs1}\\
+1 & RS2 warped brane & extra dimensions & 0.50 & \cite{rs2}\\
+2 & DGP braneworld & extra dimensions & 0.45 & \cite{dgp}\\
+3 & Ekpyrotic cyclic universe & early universe & 0.55 & \cite{ekpyrotic,cyclic}\\
+4 & Everett many-worlds & quantum foundations & 0.60 & \cite{everett}\\
+5 & de Broglie--Bohm pilot wave & quantum foundations & 0.35 & \cite{bohm}\\
+6 & GRW spontaneous collapse & quantum foundations & 0.30 & \cite{grw}\\
+7 & String landscape & multiverse & 0.50 & \cite{susskind,bousso}\\
+8 & Eternal inflation & multiverse & 0.55 & \cite{guth,vilenkin83}\\
+9 & Bubble-nucleation multiverse & multiverse & 0.50 & \cite{coleman,coleman_deluccia,kleban}\\
+10 & Conformal cyclic cosmology & multiverse & 0.25 & \cite{gurzadyan,wehus}\\
+11 & Holographic multiverse & multiverse & 0.30 & \cite{garriga,maldacena}\\
+12 & Mirror matter & hidden sectors & 0.35 & \cite{foot}\\
+13 & Twin Higgs & hidden sectors & 0.35 & \cite{twin}\\
+14 & Dark-sector copies & hidden sectors & 0.40 & \cite{strassler}\\
+15 & Bouncing cosmology & early universe & 0.45 & \cite{brandenberger}\\
+16 & No-boundary wavefunction & quantum cosmology & 0.30 & \cite{hartle,vilenkin84}\\
+17 & Superspace quantum cosmology & quantum cosmology & 0.25 & \cite{ashtekar}\\
+18 & Black-hole baby universes & multiverse & 0.20 & \cite{ambjorn,smolin}\\
+19 & Decoherence and quantum Darwinism & quantum foundations & 0.45 & \cite{zurek}\\
+20 & Thick-brane stack & extra dimensions & 0.45 & \cite{dewolfe}\\
+21 & Axion landscape & particle cosmology & 0.35 & \cite{marsh}\\
+22 & Vacuum decay & particle cosmology & 0.30 & \cite{coleman,degrassi}\\
+23 & Anthropic measure & multiverse & 0.40 & \cite{weinberg,gibbons}\\
+24 & Interacting braneworld & extra dimensions & 0.50 & \cite{brax}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Selected exact program outputs}\label{app:outputs}
+
+These are verbatim excerpts (summary lines, not the full hypothesis tables).
+
+\begin{lstlisting}
+$ pu rank --all --workers 4 --slots 32 --top 1
+tasks=1000 completed=1000 peak_in_flight=32 workers=4 slots=32 top_k=1 wall=2.216ms
+checksum=0x70944fea15f9941f
+\end{lstlisting}
+
+\begin{lstlisting}
+$ pu memory --agents 1000
+heap-resident budget for tasks=1000 workers=4 slots=32 top_k=16
+  work queue           32 slots x  2 B =      64
+  result queue         32 slots x 24 B =     768
+  top-K heap           16 x  8 B       =     128
+  result buffer      1000 x 24 B       =   24000
+  sink buffer                         8192 B =    8192
+  ------------------------------------------------
+  heap total                           33152 = 32.4 KiB
+  worker stacks         4 x  256 KiB       = 1.00 MiB (virtual)
+  resident total                     1081728 = 1.03 MiB
+\end{lstlisting}
+
+\begin{lstlisting}
+$ pu lab --experiment yukawa
+SHORT-RANGE GRAVITY NULL TEST (Lee 2020, PRL 124, 101101)
+----------------------------------------------------------------
+points             66  (Yukawa range 5.0-8900.0 um)
+null chi2          69.06  (dof 66; chi2/dof 1.05)
+weighted mean      alpha = -3.585e-3 +/- 1.158e-3  (z = -3.10)
+95% upper bound    alpha < -1.681e-3  (one-sided, constant amplitude)
+pulls              |pull| > 2: 0   |pull| > 3: 0
+note               secondary, not pre-registered; z assumes independent errors
+\end{lstlisting}
+
+\begin{lstlisting}
+$ pu site --out site
+site written to site (28 pages, 25 families, 1000 hypotheses, 38 references)
+
+$ pu viz --out viz
+atlas written to viz (918 illustrated, 918 kept, 82 retired)
+\end{lstlisting}
+
+\section{Source layout}\label{app:layout}
+
+\begin{lstlisting}
+research/rust-program/
+  Cargo.toml               workspace, size-first release profile
+  crates/
+    pu-core/               theory records, catalog, scoring, top-K, memory
+    pu-coord/              bounded queue, slots, sink, coordinator
+    pu-lab/                transfer test, Yukawa analysis, bundled data
+    pu-site/               static site generator and content
+    pu-viz/                software 3D renderer, templates, curation
+    pu-cli/                the `pu` binary
+  docs/                    catalog, coordination, memory, lab, atlas notes
+  paper/
+    PAPER.md               earlier Markdown draft (superseded)
+    PAPER.tex              this manuscript (paper/latex/)
+    NEXT-STEPS.md          prioritized roadmap
+    DATA-SOURCES.md        verified web data inventory
+    figures/               generated profile-likelihood figure
+  site/                    generated research site (28 pages)
+  viz/                     generated 3D atlas (918 SVGs + 918 viewers)
+\end{lstlisting}

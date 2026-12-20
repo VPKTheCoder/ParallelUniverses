@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method · Parallel Universes</title>
+<meta name="description" content="How the 1000-hypothesis catalog is constructed, scored and kept honest.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Parallel Universes</a>
+    <nav aria-label="Primary">
+          <a href="index.html">Families</a>
+          <a href="catalog.html">Catalog</a>
+          <a href="method.html" aria-current="page">Method</a>
+        </nav>
+  </div>
+</header>
+<main id="main">
+<header class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h1>How the catalog is built and scored.</h1>
+    <p class="lede">The catalog is a structured hypothesis space, not a list of independent discoveries. Its numbers order work; they do not measure truth.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap prose">
+    <h2>Construction</h2>
+    <p>Every entry is a triple <code>(family, variant, probe)</code> with the stable id</p>
+    <pre><code>id = family × 40 + variant × 5 + probe</code></pre>
+    <p>There are 25 families, 8 variants per family and 5 probe channels, so the catalog contains exactly 1000 unique triples. Families are research frameworks such as RS1 branes, DGP, eternal inflation or many-worlds. Variants are model refinements inside a family, ordered from canonical to more speculative. Probes ask what signature the variant would leave in gravitational, cosmological, quantum, particle or tabletop measurements.</p>
+
+    <h2>Scoring</h2>
+    <p>The triage score is a declared heuristic:</p>
+    <pre><code>score = prior × testability × (1 + information gain) ÷ cost tier</code></pre>
+    <p>The family prior is a subjective plausibility weight; it decays four percent per variant index. Testability and cost depend only on the probe channel. Buckets are <span class="badge badge-a">A</span> priority at 0.40 and above, <span class="badge badge-b">B</span> promising at 0.25, <span class="badge badge-c">C</span> watch at 0.12, and <span class="badge badge-d">D</span> otherwise. None of these numbers is measured, and changing the thresholds does not change the ranking.</p>
+
+    <h2>What the catalog is not</h2>
+    <p>It is not evidence for any multiverse model. The probe phrases sometimes name a theoretical target rather than a direct observable, which is itself information about how testable a hypothesis is. Overlapping families (Everett versus decoherence, bubble nucleation versus vacuum decay) represent different explanatory commitments, not duplicate entries. An independent adversarial review is kept with the program in <code>docs/CATALOG-REVIEW.md</code>.</p>
+
+    <h2>Coordination and memory</h2>
+    <p>The Rust coordinator runs logical research tasks through fixed-capacity queues with admission control: 100 tasks by default, 1000 with the whole catalog, and real CPU concurrency set by the worker count. A full 1000-task run peaks at 33,607 bytes of heap (measured with a counting allocator), excluding worker stacks, and streams its results to a 24-byte-per-record binary file. The site you are reading is generated from the same catalog data.</p>
+
+    <h2>A test you can run</h2>
+    <p>The program also ships <code>pu lab</code>, a pre-registered identifiability test of the screened transfer <code>T(k) = exp(-sqrt(k² + m²) z)</code>. It freezes its plan and a data fingerprint before fitting, uses a permutation null instead of a Gaussian approximation, profiles both parameters, and measures injection-recovery power. Real measurements enter as a <code>k, ratio, sigma</code> CSV; the included dataset is synthetic and no detection is claimed. Details live in <code>docs/LAB.md</code>.</p>
+
+    <h2>Regenerating</h2>
+    <pre><code>cargo test --workspace
+cargo run --release -p pu-cli -- site --out site
+cargo run --release -p pu-cli -- verify</code></pre>
+
+    <h2>Further reading</h2>
+    <ol class="ref-list"><li><span class="ref-authors">Tegmark</span> (<span class="ref-year">2003</span>). <span class="ref-title">Parallel Universes</span> <span class="ref-source">arXiv:astro-ph/0302131</span> <a class="ref-link" href="https://arxiv.org/abs/astro-ph/0302131">source</a></li>
+</ol>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>Parallel Universes research program · Rust workspace <code>research/rust-program</code></p>
+    <p class="muted">Hypotheses are a structured catalog with heuristic weights, not evidence.</p>
+  </div>
+</footer>
+</body>
+</html>

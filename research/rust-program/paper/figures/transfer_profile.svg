@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540" role="img" aria-label="Profile likelihood for screening mass and brane separation">
+<rect width="100%" height="100%" fill="#f7f6f3"/>
+<rect x="64" y="30" width="632" height="456" fill="#fffefb" stroke="#d5d1c8"/>
+<circle cx="264.1" cy="364.4" r="2.4" fill="#dedbd2" fill-opacity="0.55"/>
+<circle cx="274.7" cy="364.4" r="2.4" fill="#dedbd2" fill-opacity="0.55"/>
+<circle cx="269.4" cy="364.4" r="2.4" fill="#a8a399" fill-opacity="0.55"/>
+<line x1="268.7" y1="365.6" x2="280.7" y2="365.6" stroke="#9f2f2d" stroke-width="1.2"/><line x1="274.7" y1="359.6" x2="274.7" y2="371.6" stroke="#9f2f2d" stroke-width="1.2"/>
+<line x1="64.0" y1="486.0" x2="64.0" y2="491.0" stroke="#d5d1c8"/><text x="64.0" y="504.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">0.50</text>
+<line x1="59.0" y1="486.0" x2="64.0" y2="486.0" stroke="#d5d1c8"/><text x="56.0" y="489.0" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">0.05</text>
+<line x1="222.0" y1="486.0" x2="222.0" y2="491.0" stroke="#d5d1c8"/><text x="222.0" y="504.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">2.38</text>
+<line x1="59.0" y1="372.0" x2="64.0" y2="372.0" stroke="#d5d1c8"/><text x="56.0" y="375.0" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">0.29</text>
+<line x1="380.0" y1="486.0" x2="380.0" y2="491.0" stroke="#d5d1c8"/><text x="380.0" y="504.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">4.25</text>
+<line x1="59.0" y1="258.0" x2="64.0" y2="258.0" stroke="#d5d1c8"/><text x="56.0" y="261.0" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">0.53</text>
+<line x1="538.0" y1="486.0" x2="538.0" y2="491.0" stroke="#d5d1c8"/><text x="538.0" y="504.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">6.12</text>
+<line x1="59.0" y1="144.0" x2="64.0" y2="144.0" stroke="#d5d1c8"/><text x="56.0" y="147.0" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">0.76</text>
+<line x1="696.0" y1="486.0" x2="696.0" y2="491.0" stroke="#d5d1c8"/><text x="696.0" y="504.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">8.00</text>
+<line x1="59.0" y1="30.0" x2="64.0" y2="30.0" stroke="#d5d1c8"/><text x="56.0" y="33.0" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6f6b64">1.00</text>
+<text x="380.0" y="524.0" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#171716">screening mass m</text>
+<text transform="translate(16 258.0) rotate(-90)" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#171716">brane separation z</text>
+<text x="64" y="20.0" font-family="Consolas, monospace" font-size="9.5" fill="#6f6b64">Delta chi2: 1 (dark) · 4 (mid) · 9 (pale)   cross: best fit</text>
+</svg>

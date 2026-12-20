@@ -1,0 +1,168 @@
+\section{The hypothesis space}\label{sec:space}
+
+This section defines the catalog exactly: what a hypothesis is, how it is indexed, why there are exactly 1000, and how it is represented in memory.
+
+\subsection{Definitions}
+
+\begin{definition}[Catalog parameters]\label{def:params}
+Let $F=25$ be the number of research families, $V=8$ the number of variants per family, and $P=5$ the number of probe channels.
+\end{definition}
+
+\begin{definition}[Family, variant, probe]\label{def:family}
+A \emph{family} $f\in[F]$ is a research framework with a name, a domain, a prior $\pi_f\in(0,1]$, an ordered list of $V$ variant descriptions $V_{f,0},\dots,V_{f,V-1}$, and an ordered list of $P$ probe descriptions $P_{f,0},\dots,P_{f,P-1}$.
+A \emph{variant} is a model refinement inside a family, indexed by $v\in[V]$ in order from canonical to more speculative.
+A \emph{probe channel} is one of
+\[
+\begin{array}{c|ccccc}
+p & 0 & 1 & 2 & 3 & 4\\\hline
+\text{channel} & \text{gravitational} & \text{cosmological} & \text{quantum} & \text{particle} & \text{tabletop}\\
+t_p & 0.80 & 0.70 & 0.55 & 0.75 & 0.90\\
+c_p & 3 & 2 & 3 & 4 & 1
+\end{array}
+\]
+where $t_p$ is a declared testability weight and $c_p$ a declared relative cost tier. Both are heuristics (E2).
+\end{definition}
+
+\begin{definition}[Hypothesis and its index]\label{def:theory}
+A \emph{hypothesis} is a triple $(f,v,p)\in[F]\times[V]\times[P]$. Its catalog index is
+\begin{equation}\label{eq:index}
+  \iota(f,v,p) \;=\; f\,(VP) + v\,P + p \;=\; 40f+5v+p .
+\end{equation}
+The associated record stores the index together with the family, variant and probe tags and three weights; see \S\ref{sec:records}.
+\end{definition}
+
+\subsection{The index is a bijection}
+
+\begin{theorem}[Mixed-radix bijection]\label{thm:bijection}
+The map $\iota:[F]\times[V]\times[P]\to[FVP]$ defined by \eqref{eq:index} is a bijection. In particular, for $F=25,V=8,P=5$ there are exactly $1000$ hypotheses.
+\end{theorem}
+
+\begin{proof}
+\emph{Injectivity.} Suppose $40f+5v+p=40f'+5v'+p'$ with all coordinates in range. Reducing modulo $5$ gives $p\equiv p'\pmod 5$. Since $p,p'\in[5]$, $p=p'$. Subtracting and dividing by $5$ gives $8f+v=8f'+v'$. Reducing modulo $8$ gives $v\equiv v'\pmod 8$, hence $v=v'$ because $v,v'\in[8]$, and then $f=f'$.
+
+\emph{Surjectivity.} Let $i\in[1000]$. By the division algorithm write $i=40q+r$ with $q\in[25]$ and $r\in[40]$. Write $r=5v+p$ with $v\in[8]$ and $p\in[5]$. Then $i=40q+5v+p=\iota(q,v,p)$.
+
+The two directions are inverse to each other, and the count is $FVP=25\cdot 8\cdot 5=1000$.
+\end{proof}
+
+\begin{corollary}\label{cor:decode}
+The decoding implemented by \code{theory\_from\_index} is
+\[
+  p=i\bmod 5,\qquad v=\left\lfloor \frac{i}{5}\right\rfloor\bmod 8,\qquad f=\left\lfloor \frac{i}{40}\right\rfloor,
+\]
+which is the inverse of \eqref{eq:index}.
+\end{corollary}
+
+\begin{proof}
+Immediate from the proof of Theorem~\ref{thm:bijection}: $i\bmod 5=p$, $\lfloor i/5\rfloor=8f+v$, so $\lfloor i/5\rfloor\bmod 8=v$ and $\lfloor i/40\rfloor=f$.
+\end{proof}
+
+\subsection{Descriptions and uniqueness}
+
+\begin{definition}[Semantic description]\label{def:semantic}
+For a hypothesis $t=(f,v,p)$ define
+\[
+  D(t) \;=\; \bigl(\text{name}(f),\; V_{f,v},\; \text{channel}(p),\; P_{f,p}\bigr).
+\]
+The \emph{display string} is $S(t)=\texttt{\#}i\,D(t)$ with $i=\iota(t)$ zero-padded to four digits.
+\end{definition}
+
+\begin{lemma}[Semantic descriptions are unique]\label{lem:desc}
+The map $D$ is injective on $[F]\times[V]\times[P]$, provided the family names are pairwise distinct and, within each family, the variant strings are pairwise distinct and the probe strings are pairwise distinct. These properties are asserted by the test \code{family\_names\_and\_local\_strings\_are\_unique} and the generated set is counted by \code{audit()}.
+\end{lemma}
+
+\begin{proof}
+If $D(f,v,p)=D(f',v',p')$ then the first components agree, so $f=f'$ by distinctness of family names. Then $V_{f,v}=V_{f,v'}$ gives $v=v'$, and $P_{f,p}=P_{f,p'}$ gives $p=p'$.
+\end{proof}
+
+\begin{remark}
+The display string would be unique even with a trivial catalog, because it contains the index. The audit therefore checks $D$, not $S$: uniqueness of $S$ alone is not evidence of a meaningful catalog. The test computes the cardinality of $\{D(t):t\in[F]\times[V]\times[P]\}$ and requires it to be 1000.
+\end{remark}
+
+\subsection{Records and memory}\label{sec:records}
+
+\begin{definition}[Catalog record]\label{def:record}
+A \code{Theory} is the C-like record
+\[
+  \begin{aligned}
+    &(\code{id}:u16,\; \code{family}:u8,\; \code{variant}:u8,\; \code{probe}:u8,\; \code{cost\_tier}:u8,\\
+    &\code{prior}:f32,\; \code{testability}:f32,\; \code{info\_gain}:f32).
+  \end{aligned}
+\]
+\end{definition}
+
+\begin{lemma}[Record size]\label{lem:size}
+With the default C layout on a 32-bit-aligned platform, $\operatorname{sizeof}(\code{Theory})=20$ bytes.
+\end{lemma}
+
+\begin{proof}
+The first five fields occupy $2+1+1+1+1=6$ bytes; two padding bytes align the next field to 4; three \code{f32} fields occupy 12 bytes. Total $6+2+12=20$, alignment 4. The value is asserted at compile time by the unit test \code{theory\_record\_is\_20\_bytes}.
+\end{proof}
+
+\begin{remark}[Streaming versus materialization]
+If all 1000 records were materialized they would occupy $20\,000$ bytes. The program never does this: \code{all\_theories()} is an iterator over indices that reconstructs each record from static tables. Consequently enumerating the catalog allocates nothing on the heap, and a run's memory does not include the catalog (Lemma~\ref{lem:size} and \S\ref{sec:coord-memory}).
+\end{remark}
+
+\section{Scoring and triage}\label{sec:scoring}
+
+\subsection{The declared heuristic}
+
+\begin{definition}[Triage score]\label{def:score}
+For a hypothesis $t=(f,v,p)$ define
+\begin{equation}\label{eq:score}
+  s(t)=\clamp_{[0,1]}\!\left(\frac{\pi_f\,(1-\delta v)\,(1+\eta_v)\,t_p}{c_p}\right),
+  \qquad \delta=\tfrac{1}{25},\quad \eta_v=0.9-0.1v .
+\end{equation}
+Here $\pi_f$ is the family prior, $t_p$ and $c_p$ are the probe weights of Definition~\ref{def:family}, and $\eta_v$ is the declared information gain.
+\end{definition}
+
+\begin{lemma}[The score is bounded]\label{lem:bounded}
+For every $t$, $0\le s(t)\le 1$.
+\end{lemma}
+
+\begin{proof}
+Immediate from the definition of $\clamp_{[0,1]}$.
+\end{proof}
+
+\begin{lemma}[Later variants never score higher]\label{lem:monotone}
+Fix $f$ and $p$. The map $v\mapsto s(f,v,p)$ is non-increasing on $[V]$.
+\end{lemma}
+
+\begin{proof}
+All factors except $q(v)=(1-0.04v)(1.9-0.1v)$ are independent of $v$ and non-negative. On $[0,7]$,
+\[
+  q'(v)=-0.176+0.008v\le -0.176+0.056<0,
+\]
+so $q$ is strictly decreasing. Multiplication by a non-negative constant and the monotone clamp preserve the order.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:monotone} is a property of the heuristic, not a scientific statement. It says only that the ordering convention prefers earlier (more canonical) variants.
+\end{remark}
+
+\subsection{Triage buckets}
+
+\begin{definition}[Triage]
+For a score $s$ define
+\[
+  \operatorname{triage}(s)=
+  \begin{cases}
+    \mathrm{A}\;(\text{priority}) & s\ge 0.40,\\
+    \mathrm{B}\;(\text{promising}) & 0.25\le s<0.40,\\
+    \mathrm{C}\;(\text{watch}) & 0.12\le s<0.25,\\
+    \mathrm{D}\;(\text{park}) & s<0.12.
+  \end{cases}
+\]
+\end{definition}
+
+The thresholds are a display convention. Changing them changes labels, not the ranking induced by $s$.
+
+\subsection{Why this is not a viability measure}\label{sec:not-viability}
+
+\begin{example}\label{ex:not-viability}
+The catalog's highest score is attained by hypotheses in the Everett family with the tabletop probe (for instance index 164), because the tabletop channel has the highest testability $0.90$ and the lowest cost tier $1$. The independent viability review of \S\ref{sec:viability} assigns the Everett interpretation a score of $2.5/5$ and eternal inflation $2.9/5$, far below decoherence's $5.0/5$. A ranking that puts Everett's tabletop entries first is a statement about cheap probes, not about scientific viability.
+\end{example}
+
+\begin{remark}[A known flaw in the priors]
+The declared family priors are subjective. One independent reviewer objected, correctly, that Everett receives $\pi=0.60$ while GRW receives $0.30$ and decoherence $0.45$, even though Everett (as an interpretation) makes no testable claim that distinguishes it from ordinary quantum mechanics. We record the objection rather than adjust the prior post hoc: adjusting it would be fitting a heuristic to an opinion. Section~\ref{sec:viability} is the assessment that does not use these numbers.
+\end{remark}

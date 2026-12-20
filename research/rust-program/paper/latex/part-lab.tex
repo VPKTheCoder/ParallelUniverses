@@ -1,0 +1,212 @@
+\section{The transfer experiment}\label{sec:transfer}
+
+\subsection{Model and physical origin}\label{sec:model}
+
+\begin{definition}[Screened transfer]\label{def:transfer}
+For a transverse wavenumber $k\ge0$, screening mass $m>0$ and brane separation $z>0$,
+\begin{equation}\label{eq:transfer}
+  \Tfunc(k;m,z) \;=\; \exp\!\left(-\sqrt{k^2+m^2}\;z\right).
+\end{equation}
+\end{definition}
+
+The form is the parent repository's transverse Fourier transfer for a screened five-dimensional Poisson field between two branes \cite{brax}. In that model $m$ plays the role of the warp scale $k_{\mathrm{warp}}$ and $z$ the brane separation $z_{\mathrm{sep}}$, and the potential on the far brane from a source on the near brane is multiplied by $\Tfunc(k;m,z)$ mode by mode. We do not re-derive the parent model here; we take \eqref{eq:transfer} as the stated model and study what a finite set of measurements can and cannot determine.
+
+\begin{definition}[Measurement table]\label{def:dataset}
+A dataset is a finite list of points $(k_a, y_a, \sigma_a)$ with $k_a>0$, $\sigma_a>0$, where $y_a$ is a measured transfer ratio and $\sigma_a$ its standard uncertainty. The chi-square of parameters $(m,z)$ is
+\[
+  \chi^2(m,z)=\sum_{a=1}^{n}\left(\frac{y_a-\Tfunc(k_a;m,z)}{\sigma_a}\right)^2,
+\]
+and the flat null model is $\chi^2_0=\sum_a ((y_a-1)/\sigma_a)^2$.
+\end{definition}
+
+The synthetic benchmark uses $k\in\{1,2,3,4,5,6,8,10\}$, benchmark $(m,z)=(3,0.3)$, relative Gaussian noise, and seeded draws (SplitMix64, Box--Muller). Real measurements enter as a \code{k, ratio, sigma} file.
+
+\subsection{An exact low-\texorpdfstring{$k$}{k} degeneracy}\label{sec:degeneracy}
+
+\begin{proposition}[Low-$k$ degeneracy]\label{prop:degeneracy}
+The transfer satisfies $\Tfunc(0;m,z)=e^{-mz}$. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+  \item in the monopole $k=0$, all pairs with the same product $mz$ are exactly indistinguishable;
+  \item for small $k$,
+  \[
+    \Tfunc(k;m,z)=e^{-mz}\exp\!\left(-\frac{z}{2m}k^2+O(k^4)\right),
+  \]
+  so the leading $k$-dependence is governed by $z/m$;
+  \item the map $(m,z)\mapsto (A,B)=(mz,z/m)$ is a local diffeomorphism on $m,z>0$, with inverse $m=\sqrt{A/B}$, $z=\sqrt{AB}$ and Jacobian determinant $2z/m>0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Set $k=0$ in \eqref{eq:transfer}: $\Tfunc(0;m,z)=e^{-mz}$.
+
+(ii) For $k<m$,
+\[
+  \sqrt{k^2+m^2}=m\left(1+\frac{k^2}{m^2}\right)^{1/2}
+  =m+\frac{k^2}{2m}-\frac{k^4}{8m^3}+O(k^6).
+\]
+Multiplying by $-z$ and exponentiating gives the claim.
+
+(iii) $A=mz$, $B=z/m$ gives $AB=z^2$ and $A/B=m^2$, hence the inverse for positive quantities. The Jacobian is
+\[
+  \frac{\partial(A,B)}{\partial(m,z)}
+  =\begin{pmatrix} z & m\\ -z/m^2 & 1/m\end{pmatrix},
+  \qquad
+  \det = \frac{z}{m}+\frac{z}{m}=\frac{2z}{m}\neq0.
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:finite-k}
+With measurements at $k=0$ only, no experiment can separate $m$ from $z$. Any finite-$k$ dataset identifies the combinations $(A,B)$, and the second is measured only through the $k^2$ term of Proposition~\ref{prop:degeneracy}(ii).
+\end{corollary}
+
+\begin{remark}
+This is a statement about the model, not about a particular instrument. It says that an experiment's ability to determine the warp mass is limited by how far its wavenumber window extends beyond $m$, and it explains the elongated profile in Figure~\ref{fig:contour}.
+\end{remark}
+
+\subsection{Fisher information}\label{sec:fisher}
+
+Let $\mu_a(m,z)=\Tfunc(k_a;m,z)$ and $\kappa_a=\sqrt{k_a^2+m^2}$. Then
+\[
+  \partial_m\mu_a=-z\frac{m}{\kappa_a}\mu_a,
+  \qquad
+  \partial_z\mu_a=-\kappa_a\mu_a .
+\]
+For independent Gaussian errors with known $\sigma_a$, the Fisher information is
+\begin{equation}\label{eq:fisher}
+  F_{ij}=\sum_{a}\frac{1}{\sigma_a^2}\,\partial_i\mu_a\,\partial_j\mu_a,
+\end{equation}
+so that
+\begin{align}
+  F_{mm}&=z^2m^2\sum_a\frac{\mu_a^2}{\kappa_a^2\sigma_a^2}, \label{eq:fmm}\\
+  F_{mz}&=zm\sum_a\frac{\mu_a^2}{\sigma_a^2}, \label{eq:fmz}\\
+  F_{zz}&=\sum_a\frac{\kappa_a^2\mu_a^2}{\sigma_a^2}. \label{eq:fzz}
+\end{align}
+For any unbiased estimator $\hat\theta$ the Cram\'er--Rao bound gives $\operatorname{Cov}(\hat\theta)\succeq F^{-1}$. Writing $a=F_{mm}$, $b=F_{mz}$, $c=F_{zz}$ and $\Delta=ac-b^2>0$,
+\begin{equation}\label{eq:inv}
+  \sigma_m^2=\frac{c}{\Delta},\qquad
+  \sigma_z^2=\frac{a}{\Delta},\qquad
+  \operatorname{corr}(m,z)=-\frac{b}{\sqrt{ac}},
+\end{equation}
+and the eigenvalues of $F$ are
+\[
+  \lambda_\pm=\frac{a+c}{2}\pm\frac{1}{2}\sqrt{(a-c)^2+4b^2},
+\]
+so the condition number is $\lambda_+/\lambda_-$. A large condition number means one combination is measured far better than the other, exactly as Proposition~\ref{prop:degeneracy} anticipates.
+
+On the benchmark data at the best fit, $\sigma_m=0.0572$, $\sigma_z=0.0017$, $\operatorname{corr}=-0.751$ and $\lambda_+/\lambda_-=2648$. These are nominal Gaussian errors; they are not a confidence statement.
+
+\subsection{Profile likelihood}\label{sec:profile}
+
+\begin{definition}[Profile]
+For $c\in\{m,z\}$ define $\mathrm{PL}_c(c)=\min_{c'}\chi^2(c,c')$ over the other parameter in the search box. The 68\% interval is $\{c:\mathrm{PL}_c(c)\le\chi^2_{\min}+1\}$.
+\end{definition}
+
+The threshold $\Delta\chi^2=1$ is the Wilks result for one parameter of interest: asymptotically $\mathrm{PL}_c(c)-\chi^2_{\min}\sim\chi^2_1$ under the null value. It is an asymptotic statement; with eight data points it is approximate. The profile is not a marginal posterior: it does not integrate over the nuisance parameter.
+
+The code scans 401 values of $c$ across the box and minimizes over the other parameter with a coarse scan plus a 200-step local refinement. Interval endpoints are therefore resolved to the scan spacing ($0.0375$ in $m$, $0.0024$ in $z$), and an endpoint at the box edge is flagged as \emph{grid-bounded} rather than reported as a measurement.
+
+On the benchmark: $\mathrm{PL}_m$ gives $[2.9562,3.0500]$ and $\mathrm{PL}_z$ gives $[0.2994,0.3017]$, both interior to the box. The $m$ interval is about forty times wider than the $z$ interval, of the same order as $\sigma_m/\sigma_z\approx34$.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/transfer_profile.tex}}
+  \caption{Profile likelihood in the $(m,z)$ plane for the synthetic benchmark. Bands are $\Delta\chi^2=1,4,9$; the cross marks the best fit. The elongated shape is the $m$--$z$ degeneracy of Proposition~\ref{prop:degeneracy}; the narrow vertical extent is the well-measured $z$. Regenerate with \code{pu lab --figure figures/transfer\_profile.tex}.}
+  \label{fig:contour}
+\end{figure}
+
+\subsection{Permutation null}\label{sec:permutation}
+
+\begin{definition}[Statistic and null]
+The statistic is $\Delta\chi^2=\chi^2_0-\chi^2(\hat m,\hat z)$. Under $H_0$ (flat ratio) the residuals $r_a=y_a-1$ are shuffled across $a$, the model is refitted, and $\Delta\chi^2$ is recomputed; this is repeated $B$ times.
+\end{definition}
+
+The Monte Carlo $p$-value is
+\[
+  p=\frac{1+\#\{\Delta\chi^2_b\ge \Delta\chi^2_{\mathrm{obs}}\}}{1+B}.
+\]
+It is the standard add-one estimator, which is exact (conservative) for the permutation test. Its resolution is $1/(1+B)$: with $B=500$, $p$ cannot be smaller than $0.0020$, which is exactly the reported value. Under the null the Monte Carlo error is approximately $\sqrt{p(1-p)/B}$.
+
+\begin{remark}[Validity]
+The permutation is exact when the errors are exchangeable across $k$, for instance independent and identically distributed with a common scale. Here the $\sigma_a$ differ by orders of magnitude, so the shuffle is only approximate: it is a robust, distribution-free sanity check, not an exact test. A likelihood-ratio $p$-value from the asymptotic $\chi^2$ law would require the same Gaussian assumptions the permutation is meant to avoid. We report the approximation rather than claim exactness.
+\end{remark}
+
+\subsection{The fit algorithm}\label{sec:fit}
+
+The fit minimizes $\chi^2$ over the box $[0.5,8]\times[0.05,1]$ by
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item a coarse scan of $81\times81$ nodes;
+  \item three refinement rounds, each a $21\times21$ scan in a window of one previous spacing around the current best, clipped to the box.
+\end{enumerate}
+It is deterministic (ties keep the first node in scan order) and returns a \emph{local} minimum: the coarse scan is a global safeguard but no convergence proof is claimed. The same routine is used for every permutation and injection.
+
+\subsection{Injection recovery}\label{sec:injection}
+
+Independent synthetic datasets with the benchmark truth are generated with seeds $\text{seed}+1000,\dots$, and for each one the fit is repeated with $z$ free and with $m$ fixed at the benchmark. The reported summary is the median and the 16/84 percentiles.
+
+With 20 injections at 2\% noise: $z$ free gives median $0.3006$ and 68\% width $0.0047$; $z$ with $m$ fixed gives median $0.3005$ and width $0.0027$. The free fit is consistent with the truth but about $1.7$ times wider: fixing the unidentifiable direction buys precision at the price of an assumption. Both widths are far below the pre-registered power criterion $0.075$.
+
+\subsection{Pre-registration}\label{sec:prereg}
+
+Before fitting, the program emits a block containing the model, search box, $k$ samples, noise model, data identity (a fingerprint over the exact $(k,y,\sigma)$ bit patterns), $H_0$, $H_1$, statistic, permutation scheme, decision rule, power criterion and injection seeds. A FNV-1a fingerprint of the block is printed.
+
+Its limits are explicit: FNV-1a is a deterministic checksum, \emph{not} a cryptographic commitment; there is no trusted timestamp and no third-party custody; and the block is generated in the same process as the analysis. The block provably does not depend on the fit (unit test \code{prereg\_does\_not\_depend\_on\_the\_analysis}), but real blindness requires a separate party holding the data, as in the parent repository's Gate~5 protocol.
+
+\subsection{Benchmark results}\label{sec:benchmark}
+
+\begin{table}[H]
+\centering
+\caption{Synthetic benchmark, seed 7, 2\% noise, 500 permutations, 20 injections. The truth is $(m,z)=(3,0.3)$; the data were generated from the model, so this is not a detection.}
+\label{tab:benchmark}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value\\
+\midrule
+Best fit & $m=3.000850$, $z=0.300756$\\
+$\chi^2$ (dof 6) & $10.685$\\
+$\Delta\chi^2$ vs flat & $1\,786\,744$ (dominated by the poor flat null)\\
+Permutation $p$ & $0.0020$ (the $B=500$ resolution floor)\\
+Profile 68\%, $m$ & $[2.9562,3.0500]$\\
+Profile 68\%, $z$ & $[0.2994,0.3017]$\\
+Fisher & $\sigma_m=0.0572$, $\sigma_z=0.0017$, corr $-0.751$, cond $2647.8$\\
+Injection width, $z$ free & $0.0047$\\
+Injection width, $m$ fixed & $0.0027$\\
+Decision rule & $p<0.01$ $\Rightarrow$ ``screening signature detected''\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The decision rule fires, but it must be read correctly: it says that the synthetic data, which were drawn from the model, are distinguishable from a flat ratio. It is a pipeline check. The large $\Delta\chi^2$ is not evidence for the model; the flat null is simply a terrible description of these data.
+
+\subsection{Real-data secondary analysis: Lee 2020}\label{sec:realdata}
+
+The only real-data analysis in the program uses the published Fourier--Bessel inverse-square-law table of Lee et al. \cite{lee2020}. The 66 rows give, for Yukawa ranges $\lambda=5$--$8900\,\mu$m, a signed amplitude $\hat\alpha$ and its $1\sigma$ error. The table was extracted from Zenodo record 24887689 (CC-BY-4.0) and is bundled with provenance comments at \code{crates/pu-lab/data/lee2020\_table11\_4.csv}. Unlike the transfer data, $\hat\alpha$ is signed, so a separate record type is used.
+
+For a constant amplitude $\alpha$ the analysis reports
+\[
+  \chi^2_{\text{null}}=\sum_a\left(\frac{\hat\alpha_a}{\sigma_a}\right)^2,
+  \qquad
+  \bar\alpha=\frac{\sum_a \hat\alpha_a/\sigma_a^2}{\sum_a 1/\sigma_a^2},
+  \qquad
+  \sigma_{\bar\alpha}=\left(\sum_a \frac{1}{\sigma_a^2}\right)^{-1/2},
+\]
+a nominal $z=\bar\alpha/\sigma_{\bar\alpha}$, a one-sided 95\% bound $\bar\alpha+1.645\,\sigma_{\bar\alpha}$, and pull counts.
+
+\begin{table}[H]
+\centering
+\caption{Secondary analysis of the Lee 2020 table. It is not pre-registered and does not test the brane model.}
+\label{tab:yukawa}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value\\
+\midrule
+Points & 66 ($\lambda=5$--$8900\,\mu$m)\\
+$\chi^2_{\text{null}}$ (dof 66) & $69.06$, $\chi^2/\mathrm{dof}=1.05$\\
+Weighted mean & $\bar\alpha=(-3.585\pm1.158)\times10^{-3}$\\
+Nominal $z$ & $-3.10$\\
+One-sided 95\% bound & $\alpha<-1.681\times10^{-3}$\\
+Pulls $>2\sigma$ / $>3\sigma$ & 0 / 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The overall null is consistent with zero, while the weighted mean is nominally $3.1\sigma$ negative. Three reasons forbid reading that as a discovery: the 66 amplitudes are correlated outputs of one experiment, whereas the weighted mean assumes independence; the sign is opposite to an attractive Yukawa force; and the ``upper bound'' is negative, which shows that a constant-amplitude model is not a physically meaningful description. The robust statement is the null test. A proper analysis would need the covariance matrix, which the publication does not provide in machine-readable form.

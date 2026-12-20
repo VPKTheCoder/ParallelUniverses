@@ -1,0 +1,113 @@
+\section{Scientific viability}\label{sec:viability}
+
+\subsection{Method}
+
+Five independent reviewers assessed five disjoint groups of the 25 families. Each was asked to judge empirical contact with existing data, falsifiability, theoretical consistency and calculability, active experimental programs, and standing in the literature, and to score each family from 0 to 5. They were instructed not to use the catalog's prior, testability or score as evidence of viability.
+
+Two properties of this exercise must be stated plainly. First, the five reviewers were AI subagents, not human domain experts; their scores are structured judgments, not a consensus of the field. Second, the scores are \emph{not calibrated across groups}: only the ordering within a group is meaningful, and a 4 in one group is not comparable to a 4 in another.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Most viable family per reviewer group. Cross-group scores are not comparable.}
+\label{tab:viability}
+\begin{tabular}{@{}p{3.1cm}p{4.3cm}p{1.2cm}p{4.9cm}@{}}
+\toprule
+Group & Most viable & Score & Principal liability\\
+\midrule
+Quantum foundations & Decoherence / quantum Darwinism & 5.0 & a mechanism, not evidence for other universes\\
+Hidden sectors & Dark-sector copies & 4.5 & an umbrella that is not falsifiable as a whole\\
+Extra dimensions & RS1 warped brane & 4.0 & null LHC and gravity results absorb variants\\
+Early universe / multiverse & Bouncing cosmology & 3.4 & bounce instabilities and tensor bounds\\
+Quantum cosmology & Superspace quantum cosmology & 2.6 & predictions only in truncations\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+The decoherence cluster is the most scientifically viable family: it is the only one whose central mechanism is experimentally established, and it is the physical basis for the Everettian branch structure \cite{zurek}. The most viable hypothesis that actually posits another universe or sector is dark-sector physics as a framework \cite{strassler}, with the twin Higgs \cite{twin} the sharpest single model and mirror matter \cite{foot} the most directly falsifiable in the laboratory.
+
+Among the cosmological multiverse frameworks, eternal inflation and the string landscape \cite{guth,susskind,bousso} rank low on falsifiability despite their prominence, because their predictions depend on an unspecified measure \cite{gibbons}. Bouncing and ekpyrotic cosmology \cite{brandenberger,ekpyrotic,cyclic} score higher because they make CMB-constrainable statements. Conformal cyclic cosmology \cite{gurzadyan,wehus} scores lowest among the cosmology families (its claimed circles were not found in an independent search), and black-hole baby universes \cite{ambjorn,smolin} lowest overall.
+
+These are assessments, not measurements. They answer ``where is the scientific traction?'' and not ``what is true?''.
+
+\section{Reproducibility}\label{sec:repro}
+
+\subsection{Environment}
+
+The code is standard-library-only Rust (tested with \code{rustc 1.100.1} on Windows). The paper is typeset with Tectonic (XeTeX). No external crate is required to build or test the workspace.
+
+\subsection{Commands}
+
+\begin{verbatim}
+cargo test --workspace
+cargo run --release -p pu-cli -- verify
+cargo run --release -p pu-cli -- rank --all
+cargo run --release -p pu-cli -- lab
+cargo run --release -p pu-cli -- lab --experiment yukawa
+cargo run --release -p pu-cli -- lab --figure paper/figures/transfer_profile.svg
+cargo run --release -p pu-cli -- site --out site
+cargo run --release -p pu-cli -- viz --out viz
+\end{verbatim}
+
+\subsection{Test inventory}
+
+\begin{table}[H]
+\centering
+\caption{Tests by target, 80 in total.}
+\label{tab:tests}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Target & Tests\\
+\midrule
+\code{pu-core} (catalog, scoring, top-$K$, memory) & 17\\
+\code{pu-coord} (queue, slots, sink, coordinator) & 15\\
+\code{pu-coord} allocator measurement & 1\\
+\code{pu-lab} (transfer, Yukawa, report) & 24\\
+\code{pu-site} (links, counts, determinism) & 3\\
+\code{pu-viz} (projection, curation, encoding, determinism) & 10\\
+\code{pu-cli} (end-to-end commands) & 10\\
+\midrule
+Total & 80\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recorded outputs}
+
+\begin{itemize}[leftmargin=*]
+  \item \code{verify}: 1000 hypotheses, 1000 unique ids, 1000 unique semantic descriptions, 40 per family, $[125;\;8]$ per variant, $[200;\;5]$ per probe, \code{PASS}.
+  \item \code{rank --all}: 1000 tasks, peak in flight 32, 4 workers, 32 slots, wall $2.216$ ms (machine-dependent), checksum \code{0x70944fea15f9941f}.
+  \item \code{memory --agents 1000}: heap total 33{,}152 bytes; worker stacks 1.00 MiB virtual.
+  \item Counting allocator: peak heap 33{,}607 bytes.
+  \item \code{lab}: the benchmark of Table~\ref{tab:benchmark}.
+  \item \code{lab --experiment yukawa}: the real-data analysis of Table~\ref{tab:yukawa}.
+  \item \code{viz}: 918 SVGs, 918 viewers, 1840 files, 51.6 MB.
+  \item \code{site}: 28 pages, 25 families, 1000 hypotheses, 38 references.
+\end{itemize}
+
+\subsection{Determinism}
+
+All generated artifacts are deterministic: the coordinator sorts results by id; the site and atlas generators contain no randomness (the only pseudo-random function is a deterministic hash of ids); and the tests compare two generations byte for byte. The laboratory's stochastic parts are seeded and reproducible.
+
+\section{Limitations and threats to validity}\label{sec:limits}
+
+\begin{enumerate}[label=(L\arabic*),leftmargin=*]
+  \item \textbf{Heuristic priors.} The catalog's priors, testability, information gain and cost are subjective. They order work and nothing else.
+  \item \textbf{Combinatorial catalog.} The 1000 entries are 25 real frameworks crossed with refinements and probes, not 1000 independently invented theories. Families overlap (Everett/decoherence, bubble nucleation/vacuum decay, thick-brane stack/interacting braneworld).
+  \item \textbf{Probe quality.} Some probe phrases name theoretical targets or measure problems rather than observables. The independent catalog review counted 35 clearly non-observable slots out of 125 and about 15 more borderline. That is information about testability, but it weakens the claim that every entry is an empirical hypothesis.
+  \item \textbf{Synthetic laboratory data.} The transfer test demonstrates a pipeline; it has not been applied to a real Fourier-space measurement.
+  \item \textbf{Weak commitment.} The pre-registration fingerprint is FNV-1a, not a cryptographic hash, and there is no trusted timestamp or third-party custody.
+  \item \textbf{Correlated real data.} The Lee 2020 table contains fitted amplitudes from one experiment; the secondary analysis assumes independence, which overstates its nominal $z$.
+  \item \textbf{Schematic visualization.} The 3D scenes illustrate structure; they do not solve the models. The painter's algorithm is not exact for intersecting geometry.
+  \item \textbf{Subjective viability.} The reviewer scores are AI-generated judgments with no cross-group calibration and no human consensus.
+  \item \textbf{Platform.} All performance numbers are from one Windows machine and one Rust version.
+  \item \textbf{Authorship.} This manuscript was produced by an AI research agent and compiled automatically. It has not been peer reviewed by humans, and several of its claims are judgments rather than measurements. The reference metadata was verified, but the cited works were not read in full.
+  \item \textbf{No discovery.} Nothing here is evidence for any universe beyond our own. The ``Nobel'' framing is a standard to approach, not a status.
+\end{enumerate}
+
+\section{Next steps}\label{sec:next}
+
+The prioritized roadmap is in \code{paper/NEXT-STEPS.md}. Its blocking items are: obtain a real Fourier-space dataset; harden the blind protocol with a cryptographic commitment and independent custody; submit the manuscript to human review; and apply the catalog review's factual corrections. The deepening items are further pre-registered experiments (mirror-neutron oscillation, axion haloscope power, collapse heating), provenance-tracked viability metadata, and site integration. Infrastructure items include fuzzing the parsers, a \code{loom} model of the queues, compression of the atlas, and a streaming coordinator mode for task counts far beyond the catalog.

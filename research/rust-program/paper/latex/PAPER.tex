@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=none,
+  aboveskip=8pt,
+  belowskip=8pt,
+  showstringspaces=false
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black,
+  pdftitle={A Structured, Memory-Bounded Research Program for Parallel-Universe Hypotheses},
+  pdfauthor={Vansh Khadse}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\Tfunc}{T}
+\newcommand{\kvec}{\mathbf{k}}
+\newcommand{\pvec}{\mathbf{p}}
+\newcommand{\evec}{\mathbf{e}}
+\newcommand{\fvec}{\mathbf{f}}
+\newcommand{\rvec}{\mathbf{r}}
+\newcommand{\uvec}{\mathbf{u}}
+\newcommand{\clamp}{\operatorname{clamp}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{\bfseries A Structured, Memory-Bounded Research Program\\ for Parallel-Universe Hypotheses}
+\author{Vansh Khadse\\[2pt]
+\small Rust workspace \code{research/rust-program}}
+\date{December 2026}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+Multiverse research is fragmented across braneworld gravity, inflationary cosmology, quantum foundations, hidden-sector particle physics, and quantum cosmology. We present a structured research program, implemented as a zero-dependency Rust workspace, that turns this fragmentation into an explicit, reproducible hypothesis space. The catalog contains \textbf{1000 distinct hypotheses} formed from 25 research families, 8 model variants per family, and 5 probe channels. A bounded-concurrency coordinator investigates these as logical research tasks; for a full 1000-task run it has a measured peak heap of \textbf{33{,}607 bytes}, an analytic budget of 33{,}152 bytes, four 256\,KiB virtual worker stacks, and a wall time of \textbf{2.2\,ms} on the test machine. A pre-registered identifiability test for the parent project's screened-fifth-dimension transfer fits $(m,z)$ with a permutation null, profile likelihood, Fisher diagnostics, and injection-recovery power; on a synthetic benchmark it recovers $m=3.0009$, $z=0.3008$ (truth $3,0.3$), rejects a flat null at $p=0.002$, and quantifies a strong $m$--$z$ degeneracy (condition number 2648). A 3D atlas renders \textbf{918 unique scenes} after retiring \textbf{82} entries on documented grounds, with each scene available as a static SVG and an interactive rotatable viewer. Five independent domain reviews rank decoherence/quantum Darwinism as the most scientifically viable family, hidden-sector frameworks next, and measure-limited multiverse proposals well below them. We claim no detection and no evidence for any universe beyond our own.
+\end{abstract}
+
+\noindent\textbf{Keywords:} multiverse, braneworld, hypothesis catalog, pre-registration, reproducibility, Rust, scientific visualization.
+
+\section*{Significance}
+\addcontentsline{toc}{section}{Significance}
+
+The question ``is there another universe?'' is often posed as philosophy, but its scientific versions are concrete: extra dimensions, hidden sectors, inflationary bubbles, and the branching structure of quantum mechanics. Progress is slow because the hypotheses are numerous, the data are scarce, and claims are hard to reproduce. This work builds a complete, auditable pipeline: a catalog of 1000 hypotheses, a coordinator that runs in tens of kilobytes, a pre-registered statistical test that accepts real measurements, a curated visual atlas, and an independent viability ranking. It reports no discovery. Its value is the opposite of a prize claim: it makes clear what evidence would be needed and refuses to manufacture that evidence from heuristics.
+
+\tableofcontents
+\newpage
+
+\section{Introduction and scope}\label{sec:intro}
+
+\subsection{The problem}
+
+``Parallel universes'' is not one theory. It is a collection of frameworks that differ in what kind of otherness they propose: other regions of one spacetime, other post-inflationary bubbles, other branches of a wavefunction, other sectors coupled feebly to ours, or other vacua in a landscape \cite{tegmark}. The parent repository of this work studies a toy two-brane model in which two three-dimensional universes interact through a screened fifth dimension \cite{rs1,rs2,dgp,ekpyrotic,brax}.
+
+That model, like the wider literature, raises a methodological problem: the hypothesis space is enormous, the observational handles are weak, and it is easy to generate more theories than one can assess. A program that merely lists them adds noise. What is missing is an auditable structure: stable identifiers, explicit heuristics separated from claims, bounded computation, reproducible outputs, verified data sources, and a clear statement of what would count as evidence.
+
+\subsection{Contributions}
+
+This paper documents the following components, all implemented in the workspace \code{research/rust-program}.
+
+\begin{enumerate}[label=(C\arabic*),leftmargin=*]
+  \item \textbf{A compact hypothesis catalog.} Twenty-five families, eight variants per family, five probe channels, hence 1000 hypotheses with a bijective index (\S\ref{sec:space}). Records are 20 bytes and descriptions are formatted on demand from static tables (\S\ref{sec:records}).
+  \item \textbf{A heuristic triage model}, stated as such: a declared score with explicit weights and thresholds, together with a proof that it is bounded and that later variants never outrank earlier ones within a family (\S\ref{sec:scoring}). It is deliberately \emph{not} a viability ranking.
+  \item \textbf{A bounded coordinator.} Fixed-capacity queues, admission control, a bounded top-$K$ accumulator, deterministic output, panic containment, and no \code{unsafe} code (\S\ref{sec:coord}). The full 1000-task run is measured at 33{,}607 bytes of peak heap.
+  \item \textbf{A pre-registered transfer experiment} for the parent model's screened transfer $T(k;m,z)=\exp(-\sqrt{k^2+m^2}\,z)$, including an exact low-$k$ degeneracy (\S\ref{sec:transfer}), a Fisher analysis, a permutation null, profile likelihood, injection recovery, and a real-data secondary analysis of the Lee 2020 inverse-square-law table (\S\ref{sec:realdata}).
+  \item \textbf{A curated 3D atlas.} Eighty-two hypotheses are retired under four documented grounds, 918 are rendered as unique 3D scenes with static SVG and interactive canvas viewers (\S\ref{sec:curation}--\S\ref{sec:visualization}).
+  \item \textbf{An explicit viability assessment} by five independent domain reviews, reported with its disagreements and without using the catalog score as evidence (\S\ref{sec:viability}).
+\end{enumerate}
+
+\subsection{Epistemic commitments}
+
+The paper follows the parent repository's stance, which we state explicitly because it constrains every claim below.
+\begin{enumerate}[label=(E\arabic*),leftmargin=*]
+  \item No computation here demonstrates that parallel universes exist. The program is a framework for asking sharper questions, not a detection.
+  \item Catalog priors, testability, information gain and cost are \emph{heuristics}. They order work. They are not measurements and must never be quoted as evidence.
+  \item Negative and null results are first-class and are reported with the same care as positive ones.
+  \item Every citation is real and was checked against a metadata service (arXiv, Crossref or OpenAlex); the scientific claims of the cited works were not re-derived here.
+  \item Every reported number is reproducible from a command in \S\ref{sec:repro}, and numbers from independent reviewers are labelled as judgments rather than measurements.
+\end{enumerate}
+
+\subsection{Notation and conventions}
+
+$\N=\{0,1,2,\dots\}$ and $\R$ is the real line. For $n\in\N_{>0}$ we write $[n]=\{0,1,\dots,n-1\}$. For $a\le b$, $\clamp_{[a,b]}(x)=\min(b,\max(a,x))$. A quantity written \code{name} is an identifier in the Rust source. We write $f=\Theta(g)$ for asymptotic equality up to constants, and $\preceq$ for the Loewner order on symmetric matrices. Probabilities are $\Prob$ and expectations $\E$. All floating-point statements are about IEEE-754 binary64 unless stated otherwise; the catalog records use binary32.
+
+\input{part-space}
+\input{part-compute}
+\input{part-lab}
+\input{part-atlas}
+\input{part-synthesis}
+
+\input{refs}
+
+\appendix
+\input{appendices}
+
+\end{document}

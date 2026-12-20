@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/pu-core", "crates/pu-coord", "crates/pu-lab", "crates/pu-site", "crates/pu-viz", "crates/pu-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+
+# Size-first release profile: the whole point is a small resident footprint.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
